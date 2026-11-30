@@ -29,7 +29,9 @@ final class StatusPanel {
 
 	public const HOOKS_CARD = 'oblio-fgwoo-hooks';
 
-	private const OMIT_FROM_DUMP = array(
+	public const LEGACY_HOOKS_CARD = 'oblio-fgwoo-legacy-hooks';
+
+	public const OMIT_FROM_DUMP = array(
 		'email',
 		'secret',
 		'cif',
@@ -72,6 +74,7 @@ final class StatusPanel {
 		$totals     = $this->queue->totals();
 		$by_hook    = $this->queue->by_hook();
 		$overrides  = $this->hooks->all_overrides();
+		$legacy     = $this->hooks->legacy_overrides();
 		$docs_today = $this->count_issued( $entries );
 
 		echo '<div class="oblio-fgwoo-status">';
@@ -83,6 +86,7 @@ final class StatusPanel {
 		echo '</div><div class="oblio-fgwoo-col-side">';
 		$this->queue_card( $totals, $by_hook );
 		$this->update_card();
+		$this->legacy_hooks_card( $legacy );
 		$this->hooks_card( $overrides );
 		echo '</div></div>';
 		$this->config_card( $totals, $by_hook );
@@ -219,6 +223,33 @@ final class StatusPanel {
 		echo '</div></div>';
 	}
 
+	/**
+	 * @param array<string,array<int,array{priority:int,callback:string,file:string,line:int}>> $legacy Callbacks on the old plugin's hooks.
+	 */
+	private function legacy_hooks_card( array $legacy ): void {
+		if ( empty( $legacy ) ) {
+			return;
+		}
+
+		echo '<div class="oblio-fgwoo-card" id="' . esc_attr( self::LEGACY_HOOKS_CARD ) . '"><div class="oblio-fgwoo-card-h"><h2>' . esc_html__( 'Cod pentru pluginul vechi', 'fgsync-oblio' ) . '</h2>';
+		echo '<span class="oblio-fgwoo-spacer"></span><span class="oblio-fgwoo-count-warn">' . (int) array_sum( array_map( 'count', $legacy ) ) . '</span></div>';
+
+		foreach ( $legacy as $hook => $callbacks ) {
+			foreach ( $callbacks as $callback ) {
+				echo '<div class="oblio-fgwoo-hookrow"><span class="hookname">' . esc_html( $hook ) . '</span>';
+				echo '<span class="oblio-fgwoo-tag over">' . esc_html__( 'ignorat de FGSync', 'fgsync-oblio' ) . '</span>';
+				printf(
+					'<span class="hooksrc">%s:%d → %s</span></div>',
+					esc_html( HookInspector::relative_path( $callback['file'] ) ),
+					(int) $callback['line'],
+					esc_html( HookInspector::LEGACY_HOOKS[ $hook ] ?? '' )
+				);
+			}
+		}
+
+		echo '<div class="oblio-fgwoo-hooknote">' . esc_html__( 'FGSync nu apelează hook-urile pluginului vechi, deci acest cod nu se aplică documentelor emise de FGSync. Mută-l pe hook-ul FGSync indicat. Argumentele diferă: FGSync trimite comanda (WC_Order), nu ID-ul ei.', 'fgsync-oblio' ) . '</div></div>';
+	}
+
 	private function hooks_card( array $overrides ): void {
 		echo '<div class="oblio-fgwoo-card" id="' . esc_attr( self::HOOKS_CARD ) . '"><div class="oblio-fgwoo-card-h"><h2>' . esc_html__( 'Suprascrieri acțiuni', 'fgsync-oblio' ) . '</h2>';
 		echo '<span class="oblio-fgwoo-spacer"></span><span class="oblio-fgwoo-count-warn">' . (int) count( $overrides ) . '</span></div>';
@@ -234,7 +265,7 @@ final class StatusPanel {
 				echo '<span class="oblio-fgwoo-tag over">' . esc_html__( 'suprascris', 'fgsync-oblio' ) . '</span>';
 				printf(
 					'<span class="hooksrc">%s:%d · prioritate %d</span></div>',
-					esc_html( $this->short_path( $callback['file'] ) ),
+					esc_html( HookInspector::relative_path( $callback['file'] ) ),
 					(int) $callback['line'],
 					(int) $callback['priority']
 				);
@@ -458,12 +489,6 @@ final class StatusPanel {
 		return '' !== $value ? $value : '—';
 	}
 
-	private function short_path( string $file ): string {
-		if ( defined( 'WP_CONTENT_DIR' ) && 0 === strpos( $file, WP_CONTENT_DIR ) ) {
-			return ltrim( substr( $file, strlen( WP_CONTENT_DIR ) ), '/' );
-		}
-		return basename( $file );
-	}
 
 	private function count_issued( array $entries ): int {
 		$count = 0;

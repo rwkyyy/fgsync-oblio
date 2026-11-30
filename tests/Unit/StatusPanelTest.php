@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 #[CoversClass( \FGSyncOblio\Admin\StatusPanel::class )]
+#[CoversClass( HookInspector::class )]
 final class StatusPanelTest extends TestCase {
 
 	private StatusPanel $panel;
@@ -282,6 +283,50 @@ final class StatusPanelTest extends TestCase {
 		$html = (string) ob_get_clean();
 
 		$this->assertStringContainsString( 'page=wc-status&amp;tab=logs&amp;source=fgsync-oblio-shop-example-com', $html );
+	}
+
+	private function legacy_hooks_card( array $legacy ): string {
+		ob_start();
+		( new ReflectionMethod( StatusPanel::class, 'legacy_hooks_card' ) )->invoke( $this->panel, $legacy );
+		return (string) ob_get_clean();
+	}
+
+	public function test_code_on_the_old_plugins_hooks_gets_its_own_card_with_the_replacement_hook(): void {
+		$this->assertSame( '', $this->legacy_hooks_card( array() ) );
+
+		$html = $this->legacy_hooks_card(
+			array(
+				'woocommerce_oblio_invoice_data' => array(
+					array(
+						'priority' => 10,
+						'callback' => 'razzi_shipping_vat',
+						'file'     => '/srv/theme/inc/oblio-shipping-vat.php',
+						'line'     => 12,
+					),
+				),
+			)
+		);
+
+		$this->assertStringContainsString( 'Cod pentru pluginul vechi', $html );
+		$this->assertStringContainsString( '<span class="hookname">woocommerce_oblio_invoice_data</span><span class="oblio-fgwoo-tag over">ignorat de FGSync</span><span class="hooksrc">oblio-shipping-vat.php:12 → oblio_fgwoo_document_data</span>', $html );
+	}
+
+	public function test_code_on_the_old_plugins_hooks_is_found_apart_from_fgsync_overrides(): void {
+		$callback                                                = array( 'callbacks' => array( 10 => array( 'strtoupper' => array( 'function' => 'strtoupper' ) ) ) );
+		$GLOBALS['wp_filter']['woocommerce_oblio_invoice_result'] = (object) $callback;
+		$GLOBALS['wp_filter']['oblio_fgwoo_document_data']        = (object) $callback;
+		$inspector = new HookInspector( new HookRegistry() );
+
+		$legacy    = $inspector->legacy_overrides();
+		$overrides = $inspector->all_overrides();
+		unset( $GLOBALS['wp_filter'] );
+
+		$this->assertSame( array( 'woocommerce_oblio_invoice_result' ), array_keys( $legacy ) );
+		$this->assertSame( 'strtoupper', $legacy['woocommerce_oblio_invoice_result'][0]['callback'] );
+		$this->assertSame( array( 'oblio_fgwoo_document_data' ), array_keys( $overrides ) );
+		foreach ( HookInspector::LEGACY_HOOKS as $replacement ) {
+			$this->assertArrayHasKey( $replacement, ( new HookRegistry() )->all() );
+		}
 	}
 
 	public function test_sync_and_update_buttons_are_not_styled_as_save(): void {

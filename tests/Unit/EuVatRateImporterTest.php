@@ -50,12 +50,82 @@ final class EuVatRateImporterTest extends TestCase {
 		);
 	}
 
-	public function test_an_empty_store_gets_every_country_and_a_catch_all_at_the_store_rate(): void {
+	public function test_an_empty_store_gets_every_other_country_and_a_catch_all_at_the_store_rate(): void {
 		$plan = $this->importer->import( $this->bundle(), 'RO', 'TVA' );
 
-		$this->assertSame( array( 'RO' => 21.0, 'DE' => 19.0, 'FI' => 25.5, '*' => 21.0 ), $plan['add'] );
-		$this->assertSame( array( 21.0, 19.0, 25.5, 21.0 ), array( $this->store->rate_for( 'RO' ), $this->store->rate_for( 'DE' ), $this->store->rate_for( 'FI' ), $this->store->rate_for( '' ) ) );
+		$this->assertSame( array( 'DE' => 19.0, 'FI' => 25.5, '*' => 21.0 ), $plan['add'] );
+		$this->assertSame( array( null, 19.0, 25.5, 21.0 ), array( $this->store->rate_for( 'RO' ), $this->store->rate_for( 'DE' ), $this->store->rate_for( 'FI' ), $this->store->rate_for( '' ) ) );
 		$this->assertSame( 'TVA', array_values( $this->store->rows )[0]['name'] );
+	}
+
+	public function test_the_store_country_never_gets_a_row_over_the_shops_catch_all(): void {
+		$this->store->add_row( '', 11.0 );
+
+		$plan = $this->importer->import( $this->bundle(), 'RO', 'TVA' );
+
+		$this->assertSame( array( 'DE' => 19.0, 'FI' => 25.5 ), $plan['add'] );
+		$this->assertSame( array( '*' ), $plan['kept'] );
+		$this->assertNull( $this->store->rate_for( 'RO' ) );
+		$this->assertNull( $this->importer->shadowed_catch_all( 'RO' ) );
+	}
+
+	/**
+	 * Imports the way FGSync did before it skipped the store country.
+	 */
+	private function import_with_store_country_row( float $catch_all, int $catch_all_priority = 1 ): int {
+		$this->store->add_row( '', $catch_all, '', $catch_all_priority );
+		$this->importer->import( $this->bundle(), 'RO', 'TVA' );
+		$state              = get_option( EuVatRateImporter::OPTION );
+		$state['rows']['RO'] = $this->store->insert( 'RO', 21.0, 'TVA' );
+		update_option( EuVatRateImporter::OPTION, $state );
+		return $state['rows']['RO'];
+	}
+
+	public function test_a_store_country_row_from_an_earlier_import_still_follows_the_bundle(): void {
+		$this->import_with_store_country_row( 21.0 );
+
+		$this->assertSame( array( 'RO' => array( 'from' => 21.0, 'to' => 22.0 ) ), $this->importer->plan( $this->bundle( array( 'RO' => 22.0 ) ), 'RO' )['update'] );
+	}
+
+	public function test_a_deleted_store_country_row_is_not_added_again(): void {
+		$id = $this->import_with_store_country_row( 11.0 );
+		unset( $this->store->rows[ $id ] );
+
+		$this->assertSame( array(), $this->importer->plan( $this->bundle(), 'RO' )['add'] );
+		$this->assertNull( $this->importer->shadowed_catch_all( 'RO' ) );
+	}
+
+	public function test_an_imported_store_country_row_over_a_different_catch_all_is_reported(): void {
+		$this->import_with_store_country_row( 11.0 );
+
+		$this->assertSame(
+			array(
+				'country'   => 'RO',
+				'rate'      => 21.0,
+				'catch_all' => 11.0,
+				'stacked'   => false,
+			),
+			$this->importer->shadowed_catch_all( 'RO' )
+		);
+		$this->assertSame( 11.0, $this->importer->own_catch_all_rate() );
+	}
+
+	public function test_an_imported_store_country_row_at_the_catch_all_rate_is_not_reported(): void {
+		$this->import_with_store_country_row( 21.0 );
+
+		$this->assertNull( $this->importer->shadowed_catch_all( 'RO' ) );
+	}
+
+	public function test_an_imported_store_country_row_at_another_priority_stacks_even_at_the_same_rate(): void {
+		$this->import_with_store_country_row( 21.0, 2 );
+
+		$this->assertTrue( $this->importer->shadowed_catch_all( 'RO' )['stacked'] );
+	}
+
+	public function test_the_imported_catch_all_is_not_the_shops_own(): void {
+		$this->importer->import( $this->bundle(), 'RO', 'TVA' );
+
+		$this->assertNull( $this->importer->own_catch_all_rate() );
 	}
 
 	public function test_rows_the_shop_made_are_kept_untouched(): void {
@@ -93,7 +163,6 @@ final class EuVatRateImporterTest extends TestCase {
 		$this->assertSame(
 			array(
 				'FI' => array( 'from' => 25.5, 'to' => 26.0 ),
-				'RO' => array( 'from' => 21.0, 'to' => 22.0 ),
 				'*'  => array( 'from' => 21.0, 'to' => 22.0 ),
 			),
 			$plan['update']

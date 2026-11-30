@@ -79,6 +79,21 @@ final class StockShortageDocumentIssuer implements DocumentIssuer {
 	}
 }
 
+final class OptionsRecordingDocumentIssuer implements DocumentIssuer {
+
+	/** @var array<string,mixed> */
+	public array $options = array();
+
+	public function issue( WC_Order $order, string $doc_type, array $options = array(), bool $fail_fast = false ): DocumentResult {
+		$this->options = $options;
+		return new DocumentResult( $doc_type, 'S', '1', 'https://example.test/doc' );
+	}
+
+	public function delete( WC_Order $order, string $doc_type ): bool {
+		return true;
+	}
+}
+
 #[CoversClass( \FGSyncOblio\Admin\OrderActions::class )]
 final class OrderActionsTest extends TestCase {
 
@@ -110,6 +125,27 @@ final class OrderActionsTest extends TestCase {
 	 * every issuance - OrderActions must not log a second one for the same
 	 * manual action (the fix for the "documents issued today" double count).
 	 */
+	public function test_the_zero_value_confirmation_reaches_the_issuer_only_when_ticked(): void {
+		$issuer  = new OptionsRecordingDocumentIssuer();
+		$logger  = new Logger();
+		$actions = new OrderActions( $issuer, new LoggingRefundIssuer( $logger ), new OrderStore(), $logger );
+		$GLOBALS['oblio_test_orders'][1] = new WC_Order( 1 );
+		$request = array(
+			'order_id' => '1',
+			'task'     => 'issue',
+			'doc_type' => 'proforma',
+			'nonce'    => 'test-nonce',
+		);
+
+		$_POST = $request;
+		$actions->handle();
+		$this->assertFalse( $issuer->options['confirm_zero'] );
+
+		$_POST = $request + array( 'confirm_zero' => '1' );
+		$actions->handle();
+		$this->assertTrue( $issuer->options['confirm_zero'] );
+	}
+
 	public function test_a_manual_issue_produces_exactly_one_issued_log_line(): void {
 		$GLOBALS['oblio_test_orders'][1] = new WC_Order( 1 );
 

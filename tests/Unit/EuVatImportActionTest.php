@@ -42,7 +42,9 @@ final class EuVatImportActionTest extends TestCase {
 
 		$this->assertStringContainsString( '<span class="oblio-fgwoo-chip is-new">FI 25.5%</span>', $html );
 		$this->assertStringContainsString( '<span class="oblio-fgwoo-chip is-new">restul lumii 21%</span>', $html );
-		$this->assertStringContainsString( 'Cote noi ce pot fi importate: (28)', $html );
+		$this->assertStringContainsString( 'Cote noi ce pot fi importate: (27)', $html );
+		$this->assertStringNotContainsString( 'is-new">RO ', $html );
+		$this->assertStringContainsString( 'Țara magazinului nu primește un rând propriu', $html );
 		$this->assertStringContainsString( 'action=' . EuVatImportAction::ACTION, $html );
 		$this->assertStringContainsString( EuVatRates::bundled()['fetched_at'], $html );
 		$this->assertStringContainsString( 'page=wc-settings&amp;tab=tax&amp;section=standard', $html );
@@ -129,6 +131,68 @@ final class EuVatImportActionTest extends TestCase {
 		$this->import_then_drift();
 		$_GET = array( 'page' => 'wc-orders' );
 		$this->assertSame( '', $this->notice() );
+	}
+
+	public function test_the_preview_mentions_the_shops_catch_all_row_once(): void {
+		$this->assertStringNotContainsString( 'Rândul tău fără țară', $this->render() );
+
+		$this->store->add_row( '', 11.0 );
+
+		$this->assertSame( 1, substr_count( $this->render(), 'Rândul tău fără țară (11%) nu se va mai aplica clienților din țările adăugate' ) );
+	}
+
+	private function import_with_store_country_row(): void {
+		$this->store->add_row( '', 11.0 );
+		$importer = new EuVatRateImporter( $this->store );
+		$importer->import( EuVatRates::bundled(), 'RO', 'TVA' );
+		$state               = get_option( EuVatRateImporter::OPTION );
+		$state['rows']['RO'] = $this->store->insert( 'RO', 21.0, 'TVA' );
+		update_option( EuVatRateImporter::OPTION, $state );
+	}
+
+	private function shadow_notice(): string {
+		ob_start();
+		( new EuVatImportAction( new EuVatRateImporter( $this->store ), new Logger() ) )->shadow_notice();
+		return (string) ob_get_clean();
+	}
+
+	public function test_warns_when_an_imported_store_country_row_overrides_the_catch_all(): void {
+		$this->import_with_store_country_row();
+		$warning = '<div class="notice notice-warning"><p><strong>FGSync:</strong> Importul cotelor TVA UE a adăugat rândul RO 21%, care are prioritate față de rândul tău fără țară de 11%. Comenzile din RO primesc acum 21%. Dacă nu așa ai vrut, șterge rândul RO din <a href=';
+
+		$_GET = array( 'page' => 'fgsync-oblio' );
+		$this->assertStringContainsString( $warning, $this->shadow_notice() );
+		$this->assertStringNotContainsString( 'Importul cotelor TVA UE a adăugat', $this->render() );
+
+		$_GET = array(
+			'page' => 'wc-settings',
+			'tab'  => 'tax',
+		);
+		$this->assertStringContainsString( $warning, $this->shadow_notice() );
+
+		$_GET = array( 'page' => 'wc-orders' );
+		$this->assertSame( '', $this->shadow_notice() );
+	}
+
+	public function test_an_imported_store_country_row_at_another_priority_is_reported_as_added_on_top(): void {
+		$this->import_with_store_country_row();
+		foreach ( $this->store->rows as $id => $row ) {
+			if ( '' === $row['country'] && 11.0 === $row['rate'] ) {
+				$this->store->rows[ $id ]['priority'] = 2;
+			}
+		}
+		$_GET = array( 'page' => 'fgsync-oblio' );
+
+		$this->assertStringContainsString( 'iar rândul tău fără țară de 11% are altă prioritate, deci WooCommerce le adună: comenzile din RO primesc ambele cote.', $this->shadow_notice() );
+	}
+
+	public function test_no_shadow_warning_without_an_imported_store_country_row(): void {
+		$this->store->add_row( '', 11.0 );
+		( new EuVatRateImporter( $this->store ) )->import( EuVatRates::bundled(), 'RO', 'TVA' );
+		$_GET = array( 'page' => 'fgsync-oblio' );
+
+		$this->assertSame( '', $this->shadow_notice() );
+		$this->assertStringNotContainsString( 'oblio-fgwoo-warning', $this->render() );
 	}
 
 	public function test_the_preview_lists_rate_changes_to_imported_rows(): void {

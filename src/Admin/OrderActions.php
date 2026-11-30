@@ -45,10 +45,11 @@ final class OrderActions {
 			wp_send_json_error( array( 'message' => __( 'Acțiune neautorizată.', 'fgsync-oblio' ) ), 403 );
 		}
 
-		$order_id  = isset( $_POST['order_id'] ) ? absint( $_POST['order_id'] ) : 0;
-		$task      = isset( $_POST['task'] ) ? sanitize_key( wp_unslash( $_POST['task'] ) ) : '';
-		$doc_type  = isset( $_POST['doc_type'] ) ? sanitize_key( wp_unslash( $_POST['doc_type'] ) ) : OrderMeta::TYPE_INVOICE;
-		$use_stock = ! empty( $_POST['use_stock'] );
+		$order_id     = isset( $_POST['order_id'] ) ? absint( $_POST['order_id'] ) : 0;
+		$task         = isset( $_POST['task'] ) ? sanitize_key( wp_unslash( $_POST['task'] ) ) : '';
+		$doc_type     = isset( $_POST['doc_type'] ) ? sanitize_key( wp_unslash( $_POST['doc_type'] ) ) : OrderMeta::TYPE_INVOICE;
+		$use_stock    = ! empty( $_POST['use_stock'] );
+		$confirm_zero = ! empty( $_POST['confirm_zero'] );
 
 		$order = $this->orders->get_order( $order_id );
 		if ( null === $order ) {
@@ -71,7 +72,14 @@ final class OrderActions {
 		try {
 			switch ( $task ) {
 				case 'issue':
-					$result = $this->documents->issue( $order, $doc_type, array( 'use_stock' => $use_stock ) );
+					$result = $this->documents->issue(
+						$order,
+						$doc_type,
+						array(
+							'use_stock'    => $use_stock,
+							'confirm_zero' => $confirm_zero,
+						)
+					);
 					$order->delete_meta_data( OrderMeta::key( $doc_type, 'failed' ) );
 					$order->delete_meta_data( OrderMeta::key( $doc_type, 'failed_permanent' ) );
 					$order->save();

@@ -10,6 +10,7 @@ namespace FGSyncOblio\Tests\Unit;
 use FGSyncOblio\Admin\NomenclatureCache;
 use FGSyncOblio\Admin\OrderMetaBox;
 use FGSyncOblio\Api\ClientFactory;
+use FGSyncOblio\Document\ZeroValueDocuments;
 use FGSyncOblio\Order\OrderMeta;
 use FGSyncOblio\Queue\Scheduler;
 use FGSyncOblio\Support\ConnectionHealth;
@@ -33,7 +34,7 @@ final class OrderMetaBoxTest extends TestCase {
 		$this->settings = new Settings();
 		$logger         = new Logger();
 		$factory        = new ClientFactory( $this->settings, new Encryption(), $logger, new ConnectionHealth(), new RateLimiter( new InMemorySlotStore() ) );
-		$this->meta_box = new OrderMetaBox( $this->settings, new NomenclatureCache( $factory, $this->settings, $logger, new Scheduler() ) );
+		$this->meta_box = new OrderMetaBox( $this->settings, new NomenclatureCache( $factory, $this->settings, $logger, new Scheduler() ), new ZeroValueDocuments( $this->settings ) );
 	}
 
 	/**
@@ -195,6 +196,41 @@ final class OrderMetaBoxTest extends TestCase {
 
 		$this->assertStringContainsString( 'Vezi Aviz AV 12', $output );
 		$this->assertStringNotContainsString( 'docs/preview', $output );
+	}
+
+	private function rendered( WC_Order $order ): string {
+		ob_start();
+		$this->meta_box->render( $order );
+		return (string) ob_get_clean();
+	}
+
+	public function test_ask_mode_puts_a_confirmation_under_each_issue_button_of_a_zero_value_order(): void {
+		$this->settings->set( 'zero_value_documents', ZeroValueDocuments::ASK );
+		$this->settings->set( 'notice_enabled', 'yes' );
+
+		$output = $this->rendered( new WC_Order( 7 ) );
+
+		$this->assertSame( 3, substr_count( $output, 'oblio-fgwoo-confirm-zero-input' ) );
+		$this->assertSame( 3, substr_count( $output, 'Comanda are valoare 0.00.' ) );
+	}
+
+	public function test_no_confirmation_outside_ask_mode_or_on_an_order_with_a_value(): void {
+		$this->assertStringNotContainsString( 'oblio-fgwoo-confirm-zero-input', $this->rendered( new WC_Order( 7 ) ) );
+
+		$this->settings->set( 'zero_value_documents', ZeroValueDocuments::ASK );
+		$order = new WC_Order( 8 );
+		$order->set_total( 50.0 );
+		$this->assertStringNotContainsString( 'oblio-fgwoo-confirm-zero-input', $this->rendered( $order ) );
+	}
+
+	public function test_an_automatic_zero_value_refusal_is_not_repeated_under_the_confirmation(): void {
+		$this->settings->set( 'zero_value_documents', ZeroValueDocuments::ASK );
+		$order = new WC_Order( 9 );
+		$order->update_meta_data( OrderMeta::key( OrderMeta::TYPE_INVOICE, 'failed' ), 'Comanda are valoare 0.00.' );
+
+		$output = $this->rendered( $order );
+
+		$this->assertSame( substr_count( $output, 'oblio-fgwoo-confirm-zero-input' ), substr_count( $output, 'Comanda are valoare 0.00.' ) );
 	}
 
 	public function test_a_failure_reason_with_oblio_markup_shows_as_plain_text(): void {

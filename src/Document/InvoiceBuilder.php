@@ -31,13 +31,16 @@ final class InvoiceBuilder {
 
 	private VatCategories $vat_categories;
 
+	private ZeroValueDocuments $zero_value;
+
 	public function __construct(
 		Settings $settings,
 		ClientMapper $client_mapper,
 		LineItemMapper $line_mapper,
 		ShippingFeeMapper $shipping_mapper,
 		CollectMapper $collect_mapper,
-		VatCategories $vat_categories
+		VatCategories $vat_categories,
+		ZeroValueDocuments $zero_value
 	) {
 		$this->settings        = $settings;
 		$this->client_mapper   = $client_mapper;
@@ -45,6 +48,7 @@ final class InvoiceBuilder {
 		$this->shipping_mapper = $shipping_mapper;
 		$this->collect_mapper  = $collect_mapper;
 		$this->vat_categories  = $vat_categories;
+		$this->zero_value      = $zero_value;
 	}
 
 	public function build( WC_Order $order, string $doc_type, array $options = array(), ?PriorRefunds $refunds = null ): array {
@@ -53,6 +57,10 @@ final class InvoiceBuilder {
 
 		if ( '' === $cif || '' === $series ) {
 			throw new DocumentException( esc_html__( 'Configurare incompletă: verifică Oblio → Setări.', 'fgsync-oblio' ) );
+		}
+
+		if ( ! $this->zero_value->allows( $order, $options ) ) {
+			throw new DocumentException( esc_html( ZeroValueDocuments::message() ) );
 		}
 
 		$ctx       = BuildContext::for_order( $this->settings, $order );
@@ -81,7 +89,7 @@ final class InvoiceBuilder {
 			'selesAgent'         => (string) $this->settings->get( 'invoice_seles_agent', '' ),
 			'mentions'           => $this->mentions( $order ),
 			'workStation'        => (string) $this->settings->get( 'workstation', '' ),
-			'idempotencyKey'     => $this->idempotency_key( $order, $doc_type ),
+			'idempotencyKey'     => $this->idempotency_key( $order, $doc_type, empty( $options['preview'] ) ),
 		);
 
 		if ( OrderMeta::TYPE_INVOICE === $doc_type ) {
@@ -94,7 +102,7 @@ final class InvoiceBuilder {
 			$data['products'] = $this->products( $order, $ctx, $refunds ?? PriorRefunds::for_order( $order ) );
 		}
 
-		if ( OrderMeta::TYPE_INVOICE === $doc_type ) {
+		if ( OrderMeta::TYPE_INVOICE === $doc_type && ! ZeroValueDocuments::is_zero( $order ) ) {
 			$collect = $this->collect_mapper->map( $order );
 			if ( ! empty( $collect ) ) {
 				$data['collect'] = $collect;
@@ -119,7 +127,7 @@ final class InvoiceBuilder {
 		if ( isset( $options['reference'] ) && is_array( $options['reference'] ) ) {
 			return array();
 		}
-		$referenced = $this->referenced_type( $order, $doc_type );
+		$referenced = $this->referenced_type( $order, $doc_type, $options );
 		if ( null !== $referenced ) {
 			return OrderMeta::netted_refunds( $order, $referenced );
 		}
@@ -158,8 +166,8 @@ final class InvoiceBuilder {
 				);
 		}
 
-		if ( '0.00' === number_format( $total, 2, '.', '' ) ) {
-			throw new DocumentException( esc_html__( 'Comanda are valoare 0.00.', 'fgsync-oblio' ) );
+		if ( empty( $products ) ) {
+			throw new DocumentException( esc_html__( 'Comanda nu are nimic de facturat.', 'fgsync-oblio' ) );
 		}
 
 		return $this->vat_categories->apply( $products );
@@ -201,7 +209,7 @@ final class InvoiceBuilder {
 		if ( isset( $options['reference'] ) && is_array( $options['reference'] ) ) {
 			return $options['reference'];
 		}
-		$type = $this->referenced_type( $order, $doc_type );
+		$type = $this->referenced_type( $order, $doc_type, $options );
 		if ( null === $type ) {
 			return array();
 		}
@@ -217,14 +225,18 @@ final class InvoiceBuilder {
 	 * An aviz already took the goods out of stock, so the invoice is built on
 	 * it rather than issued again as a new sale; it wins over a proforma.
 	 *
-	 * @param WC_Order $order    Order.
-	 * @param string   $doc_type Document type being issued.
+	 * @param WC_Order            $order    Order.
+	 * @param string              $doc_type Document type being issued.
+	 * @param array<string,mixed> $options  `without_proforma` previews a proforma that issuing would delete first.
 	 */
-	private function referenced_type( WC_Order $order, string $doc_type ): ?string {
+	private function referenced_type( WC_Order $order, string $doc_type, array $options ): ?string {
 		if ( OrderMeta::TYPE_INVOICE !== $doc_type ) {
 			return null;
 		}
 		foreach ( array( OrderMeta::TYPE_NOTICE, OrderMeta::TYPE_PROFORMA ) as $type ) {
+			if ( OrderMeta::TYPE_PROFORMA === $type && ! empty( $options['without_proforma'] ) ) {
+				continue;
+			}
 			if ( null !== OrderMeta::get( $order, $type ) ) {
 				return $type;
 			}
@@ -251,7 +263,7 @@ final class InvoiceBuilder {
 		);
 	}
 
-	private function idempotency_key( WC_Order $order, string $doc_type ): string {
+	private function idempotency_key( WC_Order $order, string $doc_type, bool $persist ): string {
 		$legacy = sprintf( 'woocommerce-%s', str_pad( (string) $order->get_id(), 15, '0', STR_PAD_LEFT ) );
 		if ( OrderMeta::TYPE_INVOICE !== $doc_type ) {
 			$legacy .= '-' . $doc_type;
@@ -261,7 +273,12 @@ final class InvoiceBuilder {
 			? $legacy
 			: $this->install_namespace() . '-' . $legacy;
 
-		return OrderMeta::persisted_idempotency_key( $order, OrderMeta::key( $doc_type, 'idempotency' ), $fresh );
+		$meta_key = OrderMeta::key( $doc_type, 'idempotency' );
+		if ( ! $persist ) {
+			$existing = (string) $order->get_meta( $meta_key );
+			return '' !== $existing ? $existing : $fresh;
+		}
+		return OrderMeta::persisted_idempotency_key( $order, $meta_key, $fresh );
 	}
 
 	private function has_prior_oblio_activity( WC_Order $order ): bool {

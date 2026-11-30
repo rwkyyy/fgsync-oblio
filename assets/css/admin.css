@@ -994,6 +994,12 @@
     cursor: default;
 }
 
+.oblio-fgwoo-orderbox .oblio-fgwoo-confirm-zero {
+    display: block;
+    margin: 6px 0 8px;
+    font-size: 12px;
+}
+
 .oblio-fgwoo-orderbox .oblio-fgwoo-orderbox-result {
     font-size: 12px;
     margin-top: 2px;

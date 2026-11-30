@@ -27,7 +27,8 @@
 				order_id: orderId,
 				task: $btn.data( 'task' ),
 				doc_type: $btn.data( 'doc-type' ),
-				use_stock: $btn.data( 'use-stock' ) ? 1 : 0
+				use_stock: $btn.data( 'use-stock' ) ? 1 : 0,
+				confirm_zero: $btn.closest( '.oblio-fgwoo-orderbox-row' ).find( '.oblio-fgwoo-confirm-zero-input' ).is( ':checked' ) ? 1 : 0
 			} ).done( function ( response ) {
 				if ( response && response.success ) {
 					window.location.reload();

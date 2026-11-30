@@ -5,7 +5,8 @@
  * Fills only countries the shop has no standard-class row for, adds a
  * catch-all row at the store country's rate when none exists, and later
  * updates only the rows it created itself. Rows the shop made are never
- * changed.
+ * changed, and the store country never gets its own row: at equal priority
+ * WooCommerce prefers it over the shop's catch-all row.
  *
  * @package FGSyncOblio
  */
@@ -69,6 +70,10 @@ final class EuVatRateImporter {
 				continue;
 			}
 
+			if ( $country === $base_country ) {
+				continue;
+			}
+
 			$plan['add'][ $country ] = $target;
 		}
 
@@ -116,6 +121,54 @@ final class EuVatRateImporter {
 	}
 
 	/**
+	 * The shop's own catch-all row, which imported country rows override.
+	 */
+	public function own_catch_all_rate(): ?float {
+		$imported = $this->imported_rows();
+		foreach ( $this->store->standard_rates() as $row ) {
+			if ( '' === $row['country'] && '' === $row['state'] && ! in_array( $row['id'], $imported, true ) ) {
+				return $row['rate'];
+			}
+		}
+		return null;
+	}
+
+	public function base_country(): string {
+		return $this->store->base_country();
+	}
+
+	/**
+	 * A store-country row left by an earlier import that changes what a
+	 * catch-all row charged: it replaces a different rate at the same
+	 * priority, and adds to any rate at another priority (stacked).
+	 *
+	 * @param string $base_country Store country.
+	 * @return array{country:string,rate:float,catch_all:float,stacked:bool}|null
+	 */
+	public function shadowed_catch_all( string $base_country ): ?array {
+		$rows = $this->store->standard_rates();
+		$own  = $this->row( $rows, $this->imported_rows()[ $base_country ] ?? 0 );
+		if ( null === $own ) {
+			return null;
+		}
+		foreach ( $rows as $row ) {
+			if ( '' !== $row['country'] || '' !== $row['state'] ) {
+				continue;
+			}
+			$stacked = $row['priority'] !== $own['priority'];
+			if ( $stacked || abs( $row['rate'] - $own['rate'] ) > 0.0001 ) {
+				return array(
+					'country'   => $base_country,
+					'rate'      => $own['rate'],
+					'catch_all' => $row['rate'],
+					'stacked'   => $stacked,
+				);
+			}
+		}
+		return null;
+	}
+
+	/**
 	 * @return array<string,int> Country (or '*') => tax rate ID created by the import.
 	 */
 	private function imported_rows(): array {
@@ -124,9 +177,9 @@ final class EuVatRateImporter {
 	}
 
 	/**
-	 * @param array<int,array{id:int,country:string,state:string,rate:float}> $rows Standard rows.
-	 * @param int                                                             $id   Row ID.
-	 * @return array{id:int,country:string,state:string,rate:float}|null
+	 * @param array<int,array{id:int,country:string,state:string,rate:float,priority:int}> $rows Standard rows.
+	 * @param int                                                                          $id   Row ID.
+	 * @return array{id:int,country:string,state:string,rate:float,priority:int}|null
 	 */
 	private function row( array $rows, int $id ): ?array {
 		foreach ( $rows as $row ) {
@@ -141,8 +194,8 @@ final class EuVatRateImporter {
 	 * Any row for the country counts as the shop's own choice, including
 	 * state-specific ones.
 	 *
-	 * @param array<int,array{id:int,country:string,state:string,rate:float}> $rows    Standard rows.
-	 * @param string                                                          $country Country code, '' for catch-all.
+	 * @param array<int,array{id:int,country:string,state:string,rate:float,priority:int}> $rows    Standard rows.
+	 * @param string                                                                       $country Country code, '' for catch-all.
 	 */
 	private function has_country_row( array $rows, string $country ): bool {
 		foreach ( $rows as $row ) {

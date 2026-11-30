@@ -2,9 +2,9 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: FGSync for Oblio 1.4.5\n"
+"Project-Id-Version: FGSync for Oblio 1.4.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/fgsync-oblio\n"
-"POT-Creation-Date: 2026-11-21T12:52:16+00:00\n"
+"POT-Creation-Date: 2026-11-30T16:36:58+00:00\n"
 "PO-Revision-Date: 2026-09-30T00:00:00+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -64,8 +64,8 @@ msgid "Facturare Oblio necesită WooCommerce %s sau mai nou să fie activ."
 msgstr "Facturare Oblio necesită WooCommerce %s sau mai nou să fie activ."
 
 #: src/Admin/AdminBarStatus.php:42 src/Admin/AdminBarToggle.php:27
-#: src/Admin/ConnectionTest.php:45 src/Admin/EuVatImportAction.php:79
-#: src/Admin/ImportAction.php:27 src/Admin/LogTailAction.php:26
+#: src/Admin/ConnectionTest.php:45 src/Admin/EuVatImportAction.php:90
+#: src/Admin/ImportAction.php:35 src/Admin/LogTailAction.php:26
 #: src/Admin/OrderActions.php:45 src/Admin/StockSyncAction.php:33
 #: src/Admin/StockSyncAction.php:51 src/Admin/StockSyncAction.php:89
 msgid "Acțiune neautorizată."
@@ -144,12 +144,12 @@ msgstr[0] "Conectat. %d firmă găsită."
 msgstr[1] "Conectat. %d firme găsite."
 msgstr[2] "Conectat. %d firme găsite."
 
-#: src/Admin/EuVatImportAction.php:64
+#: src/Admin/EuVatImportAction.php:61
 msgid "FGSync: au apărut cote TVA UE noi față de cele importate."
 msgstr "FGSync: au apărut cote TVA UE noi față de cele importate."
 
 #. translators: %s: link to Oblio's VAT categories page
-#: src/Admin/EuVatImportAction.php:68
+#: src/Admin/EuVatImportAction.php:65
 #, php-format
 msgid ""
 "Pentru fiecare cotă nouă adaugă și o categorie în %s, numită după procent "
@@ -158,19 +158,19 @@ msgstr ""
 "Pentru fiecare cotă nouă adaugă și o categorie în %s, numită după procent "
 "(de ex. „25.5”)."
 
-#: src/Admin/EuVatImportAction.php:73
+#: src/Admin/EuVatImportAction.php:70
 msgid "Vezi modificările"
 msgstr "Vezi modificările"
 
-#: src/Admin/EuVatImportAction.php:83 src/Admin/SettingsPage.php:158
+#: src/Admin/EuVatImportAction.php:94 src/Admin/SettingsPage.php:158
 msgid "TVA"
 msgstr "TVA"
 
-#: src/Admin/EuVatImportAction.php:100
+#: src/Admin/EuVatImportAction.php:111
 msgid "Import cote standard"
 msgstr "Import cote standard"
 
-#: src/Admin/EuVatImportAction.php:106
+#: src/Admin/EuVatImportAction.php:117
 msgid ""
 "Fișierul cu cote TVA UE din plugin lipsește sau este invalid. Reinstalează "
 "pluginul."
@@ -178,21 +178,21 @@ msgstr ""
 "Fișierul cu cote TVA UE din plugin lipsește sau este invalid. Reinstalează "
 "pluginul."
 
-#: src/Admin/EuVatImportAction.php:117
+#: src/Admin/EuVatImportAction.php:129
 msgid "Importă cotele standard de TVA ale UE"
 msgstr "Importă cotele standard de TVA ale UE"
 
 #. translators: %s: link to the "Cote lipsă în Oblio" list
-#: src/Admin/EuVatImportAction.php:121
+#: src/Admin/EuVatImportAction.php:133
 #, php-format
 msgid "După import, verifică lista %s de mai sus."
 msgstr "După import, verifică lista %s de mai sus."
 
-#: src/Admin/EuVatImportAction.php:122
+#: src/Admin/EuVatImportAction.php:134
 msgid "„Cote lipsă în Oblio”"
 msgstr "„Cote lipsă în Oblio”"
 
-#: src/Admin/EuVatImportAction.php:132
+#: src/Admin/EuVatImportAction.php:144
 msgid ""
 "<strong>Clienți persoane fizice din UE.</strong> Sub 10.000 € pe an în "
 "vânzări la distanță în UE se aplică TVA-ul României, deci nu ai nevoie de "
@@ -204,7 +204,7 @@ msgstr ""
 "import. Peste prag sau dacă ești înregistrat în OSS se aplică cota țării "
 "clientului: pentru acest lucru există importul de mai jos."
 
-#: src/Admin/EuVatImportAction.php:133
+#: src/Admin/EuVatImportAction.php:145
 msgid ""
 "<strong>Firme din UE cu cod de TVA valid.</strong> Taxare inversă, fără TVA, "
 "deci cotele importate nu li se aplică. Firma trebuie scutită de TVA la "
@@ -217,67 +217,115 @@ msgstr ""
 "lucru."
 
 #. translators: 1: link to the WooCommerce standard tax rates, 2: date the bundled rates were fetched
-#: src/Admin/EuVatImportAction.php:136
+#: src/Admin/EuVatImportAction.php:148
 #, php-format
 msgid ""
 "<strong>Ce face importul.</strong> Adaugă în %1$s câte un rând pentru "
-"fiecare stat UE, cu cota standard actualizată la %2$s, și unul pentru restul "
-"lumii, cu cota țării magazinului. <br><strong>Cotele existente rămân "
-"neschimbate!</strong>"
+"fiecare alt stat UE, cu cota standard actualizată la %2$s, și unul pentru "
+"restul lumii, cu cota țării magazinului. Țara magazinului nu primește un "
+"rând propriu, ca să nu înlocuiască cotele tale pentru ea (de exemplu o cotă "
+"redusă pe un rând fără țară). <br><strong>Cotele existente rămân neschimbate!"
+"</strong>"
 msgstr ""
 "<strong>Ce face importul.</strong> Adaugă în %1$s câte un rând pentru "
-"fiecare stat UE, cu cota standard actualizată la %2$s, și unul pentru restul "
-"lumii, cu cota țării magazinului. <br><strong>Cotele existente rămân "
-"neschimbate!</strong>"
+"fiecare alt stat UE, cu cota standard actualizată la %2$s, și unul pentru "
+"restul lumii, cu cota țării magazinului. Țara magazinului nu primește un "
+"rând propriu, ca să nu înlocuiască cotele tale pentru ea (de exemplu o cotă "
+"redusă pe un rând fără țară). <br><strong>Cotele existente rămân neschimbate!"
+"</strong>"
 
-#: src/Admin/EuVatImportAction.php:152
+#: src/Admin/EuVatImportAction.php:164
 msgid "Cotele sunt la zi: nu este nimic de importat/actualizat."
 msgstr "Cotele sunt la zi: nu este nimic de importat/actualizat."
 
 #. translators: %d: number of rates
-#: src/Admin/EuVatImportAction.php:158
+#: src/Admin/EuVatImportAction.php:170
 #, php-format
 msgid "Cote noi ce pot fi importate: (%d)"
 msgstr "Cote noi ce pot fi importate: (%d)"
 
 #. translators: %d: number of rates
-#: src/Admin/EuVatImportAction.php:164
+#: src/Admin/EuVatImportAction.php:176
 #, php-format
 msgid "Cote modificate (%d)"
 msgstr "Cote modificate (%d)"
 
 #. translators: %d: number of countries
-#: src/Admin/EuVatImportAction.php:170
+#: src/Admin/EuVatImportAction.php:182
 #, php-format
 msgid "Rândurile tale, neschimbate (%d)"
 msgstr "Rândurile tale, neschimbate (%d)"
 
-#: src/Admin/EuVatImportAction.php:195
+#. translators: %s: rate of the shop's catch-all tax row
+#: src/Admin/EuVatImportAction.php:214
+#, php-format
+msgid ""
+"Rândul tău fără țară (%s%%) nu se va mai aplica clienților din țările "
+"adăugate: fiecare primește cota țării lui."
+msgstr ""
+"Rândul tău fără țară (%s%%) nu se va mai aplica clienților din țările "
+"adăugate: fiecare primește cota țării lui."
+
+#. translators: 1: store country code, 2: rate of the imported row, 3: rate of the shop's catch-all row, 4: link to the WooCommerce tax rates
+#: src/Admin/EuVatImportAction.php:228
+#, php-format
+msgid ""
+"Importul cotelor TVA UE a adăugat rândul %1$s %2$s%%, iar rândul tău fără "
+"țară de %3$s%% are altă prioritate, deci WooCommerce le adună: comenzile din "
+"%1$s primesc ambele cote. Dacă nu așa ai vrut, șterge rândul %1$s din %4$s."
+msgstr ""
+"Importul cotelor TVA UE a adăugat rândul %1$s %2$s%%, iar rândul tău fără "
+"țară de %3$s%% are altă prioritate, deci WooCommerce le adună: comenzile din "
+"%1$s primesc ambele cote. Dacă nu așa ai vrut, șterge rândul %1$s din %4$s."
+
+#. translators: 1: store country code, 2: rate of the imported row, 3: rate of the shop's catch-all row, 4: link to the WooCommerce tax rates
+#: src/Admin/EuVatImportAction.php:237
+#, php-format
+msgid ""
+"Importul cotelor TVA UE a adăugat rândul %1$s %2$s%%, care are prioritate "
+"față de rândul tău fără țară de %3$s%%. Comenzile din %1$s primesc acum "
+"%2$s%%. Dacă nu așa ai vrut, șterge rândul %1$s din %4$s."
+msgstr ""
+"Importul cotelor TVA UE a adăugat rândul %1$s %2$s%%, care are prioritate "
+"față de rândul tău fără țară de %3$s%%. Comenzile din %1$s primesc acum "
+"%2$s%%. Dacă nu așa ai vrut, șterge rândul %1$s din %4$s."
+
+#: src/Admin/EuVatImportAction.php:257
 msgid "WooCommerce → Setări → Taxe"
 msgstr "WooCommerce → Setări → Taxe"
 
-#: src/Admin/EuVatImportAction.php:202
+#: src/Admin/EuVatImportAction.php:264
 msgid "Importul cotelor TVA a eșuat. Detalii în jurnalul FGSync."
 msgstr "Importul cotelor TVA a eșuat. Detalii în jurnalul FGSync."
 
 #. translators: 1: rows added, 2: rows updated, 3: countries kept
-#: src/Admin/EuVatImportAction.php:209
+#: src/Admin/EuVatImportAction.php:271
 #, php-format
 msgid "Cote TVA importate: %1$d adăugate, %2$d actualizate, %3$d păstrate."
 msgstr "Cote TVA importate: %1$d adăugate, %2$d actualizate, %3$d păstrate."
 
-#: src/Admin/EuVatImportAction.php:217 src/Admin/VatCategoryCheck.php:52
+#: src/Admin/EuVatImportAction.php:279 src/Admin/VatCategoryCheck.php:52
 msgid "restul lumii"
 msgstr "restul lumii"
 
 #. translators: %d: number of settings
-#: src/Admin/ImportAction.php:36
+#: src/Admin/ImportAction.php:44
 #, php-format
 msgid "%d setare importată din pluginul vechi."
 msgid_plural "%d setări importate din pluginul vechi."
 msgstr[0] "%d setare importată din pluginul vechi."
 msgstr[1] "%d setări importate din pluginul vechi."
 msgstr[2] "%d setări importate din pluginul vechi."
+
+#: src/Admin/ImportAction.php:68
+msgid ""
+"Atenție: codul de mai jos a fost scris pentru pluginul vechi și nu se aplică "
+"documentelor emise de FGSync. Mută-l pe hook-ul FGSync indicat (lista este "
+"și în tab-ul Stare):"
+msgstr ""
+"Atenție: codul de mai jos a fost scris pentru pluginul vechi și nu se aplică "
+"documentelor emise de FGSync. Mută-l pe hook-ul FGSync indicat (lista este "
+"și în tab-ul Stare):"
 
 #. translators: %s: URL of the Plugins admin page
 #: src/Admin/LegacyNotice.php:26
@@ -295,21 +343,21 @@ msgstr ""
 msgid "Fără intrări."
 msgstr "Fără intrări."
 
-#: src/Admin/OrderActions.php:55
+#: src/Admin/OrderActions.php:56
 msgid "Comandă inexistentă."
 msgstr "Comandă inexistentă."
 
-#: src/Admin/OrderActions.php:59
+#: src/Admin/OrderActions.php:60
 msgid "Acțiune neautorizată pentru această comandă."
 msgstr "Acțiune neautorizată pentru această comandă."
 
-#: src/Admin/OrderActions.php:106
+#: src/Admin/OrderActions.php:114
 msgid ""
 "Se poate șterge doar ultimul document din serie. Emite un storno în schimb."
 msgstr ""
 "Se poate șterge doar ultimul document din serie. Emite un storno în schimb."
 
-#: src/Admin/OrderActions.php:114
+#: src/Admin/OrderActions.php:122
 msgid "Acțiune necunoscută."
 msgstr "Acțiune necunoscută."
 
@@ -317,8 +365,8 @@ msgstr "Acțiune necunoscută."
 msgid "Oblio"
 msgstr "Oblio"
 
-#: src/Admin/OrderListColumn.php:62 src/Admin/OrderMetaBox.php:93
-#: src/Admin/SettingsPage.php:510
+#: src/Admin/OrderListColumn.php:62 src/Admin/OrderMetaBox.php:97
+#: src/Admin/SettingsPage.php:522
 msgid "Proformă"
 msgstr "Proformă"
 
@@ -358,78 +406,82 @@ msgstr "Cu storno"
 msgid "Eșuată"
 msgstr "Eșuată"
 
-#: src/Admin/OrderMetaBox.php:43
+#: src/Admin/OrderMetaBox.php:47
 msgid "Facturare Oblio"
 msgstr "Facturare Oblio"
 
-#: src/Admin/OrderMetaBox.php:67
+#: src/Admin/OrderMetaBox.php:71
 msgid "Se procesează…"
 msgstr "Se procesează…"
 
-#: src/Admin/OrderMetaBox.php:68
+#: src/Admin/OrderMetaBox.php:72
 msgid "Sigur?"
 msgstr "Sigur?"
 
-#: src/Admin/OrderMetaBox.php:69 src/Admin/SettingsPage.php:146
+#: src/Admin/OrderMetaBox.php:73 src/Admin/SettingsPage.php:146
 msgid "Eroare"
 msgstr "Eroare"
 
-#: src/Admin/OrderMetaBox.php:70 src/Admin/SettingsPage.php:147
+#: src/Admin/OrderMetaBox.php:74 src/Admin/SettingsPage.php:147
 msgid "Cererea a eșuat"
 msgstr "Cererea a eșuat"
 
-#: src/Admin/OrderMetaBox.php:90 src/Admin/SettingsPage.php:552
+#: src/Admin/OrderMetaBox.php:94 src/Admin/SettingsPage.php:564
 #: src/Frontend/AccountInvoices.php:94
 msgid "Factură"
 msgstr "Factură"
 
-#: src/Admin/OrderMetaBox.php:96
+#: src/Admin/OrderMetaBox.php:100
 msgid "Aviz"
 msgstr "Aviz"
 
 #. translators: %s: doc label
-#: src/Admin/OrderMetaBox.php:120
+#: src/Admin/OrderMetaBox.php:124
 #, php-format
 msgid "Vezi %s"
 msgstr "Vezi %s"
 
-#: src/Admin/OrderMetaBox.php:132
+#: src/Admin/OrderMetaBox.php:136
 msgid "Ștergi definitiv acest document din Oblio? Acțiunea este ireversibilă."
 msgstr "Ștergi definitiv acest document din Oblio? Acțiunea este ireversibilă."
 
-#: src/Admin/OrderMetaBox.php:133
+#: src/Admin/OrderMetaBox.php:137
 msgid "Șterge"
 msgstr "Șterge"
 
 #. translators: %s: doc label
-#: src/Admin/OrderMetaBox.php:141
+#: src/Admin/OrderMetaBox.php:145
 #, php-format
 msgid "Emite %s"
 msgstr "Emite %s"
 
-#: src/Admin/OrderMetaBox.php:147
+#: src/Admin/OrderMetaBox.php:151
 msgid "Emite fără descărcare"
 msgstr "Emite fără descărcare"
 
-#: src/Admin/OrderMetaBox.php:178
+#: src/Admin/OrderMetaBox.php:160
+msgid "Emite oricum"
+msgstr "Emite oricum"
+
+#: src/Admin/OrderMetaBox.php:192
 msgid "Vezi storno parțial"
 msgstr "Vezi storno parțial"
 
-#: src/Admin/OrderMetaBox.php:179
+#: src/Admin/OrderMetaBox.php:193
 msgid "Vezi storno total"
 msgstr "Vezi storno total"
 
-#: src/Admin/OrderMetaBox.php:192
+#: src/Admin/OrderMetaBox.php:206
 msgid ""
 "Emiți factura storno pentru această comandă? Acțiunea este ireversibilă."
 msgstr ""
 "Emiți factura storno pentru această comandă? Acțiunea este ireversibilă."
 
-#: src/Admin/OrderMetaBox.php:193
+#: src/Admin/OrderMetaBox.php:207
 msgid "Stornează factura"
 msgstr "Stornează factura"
 
-#: src/Admin/OrderMetaBox.php:224
+#: src/Admin/OrderMetaBox.php:238
 msgid "Vezi în Oblio"
 msgstr "Vezi în Oblio"
 
@@ -495,7 +547,7 @@ msgid "FGSync"
 msgstr "FGSync"
 
 #: src/Admin/SettingsPage.php:116 src/Admin/SettingsPage.php:162
-#: src/Admin/SettingsPage.php:865 src/Stock/StockSyncCoordinator.php:155
+#: src/Admin/SettingsPage.php:881 src/Stock/StockSyncCoordinator.php:155
 msgid "Avansat"
 msgstr "Avansat"
 
@@ -511,8 +563,8 @@ msgstr "Se testează…"
 msgid "Se sincronizează integral, poate dura…"
 msgstr "Se sincronizează integral, poate dura…"
 
-#: src/Admin/SettingsPage.php:145 src/Admin/SettingsPage.php:1108
-#: src/Admin/SettingsPage.php:1121
+#: src/Admin/SettingsPage.php:145 src/Admin/SettingsPage.php:1124
+#: src/Admin/SettingsPage.php:1137
 msgid "Selectează"
 msgstr "Selectează"
 
@@ -520,7 +572,7 @@ msgstr "Selectează"
 msgid "Import setările din pluginul vechi?"
 msgstr "Import setările din pluginul vechi?"
 
-#: src/Admin/SettingsPage.php:156 src/Admin/StatusPanel.php:110
+#: src/Admin/SettingsPage.php:156 src/Admin/StatusPanel.php:114
 msgid "Conectare"
 msgstr "Conectare"
 
@@ -670,15 +722,41 @@ msgstr "Data comenzii"
 msgid "Ce dată apare pe document: ziua emiterii sau ziua comenzii."
 msgstr "Ce dată apare pe document: ziua emiterii sau ziua comenzii."
 
-#: src/Admin/SettingsPage.php:483
+#: src/Admin/SettingsPage.php:482
+msgid "Comenzi cu valoare 0,00 lei"
+msgstr "Comenzi cu valoare 0,00 lei"
+
+#: src/Admin/SettingsPage.php:487
+msgid "Nu emite"
+msgstr "Nu emite"
+
+#: src/Admin/SettingsPage.php:488
+msgid "Cere confirmare"
+msgstr "Cere confirmare"
+
+#: src/Admin/SettingsPage.php:489
+msgid "Emite întotdeauna"
+msgstr "Emite întotdeauna"
+
+#: src/Admin/SettingsPage.php:491
+msgid ""
+"Pentru facturi, proforme și avize. La „Cere confirmare” emiterea automată "
+"refuză comanda, iar în comandă apare o bifă de confirmare sub fiecare "
+"document."
+msgstr ""
+"Pentru facturi, proforme și avize. La „Cere confirmare” emiterea automată "
+"refuză comanda, iar în comandă apare o bifă de confirmare sub fiecare "
+"document."
+
+#: src/Admin/SettingsPage.php:495
 msgid "Punct de lucru"
 msgstr "Punct de lucru"
 
-#: src/Admin/SettingsPage.php:486 src/Admin/SettingsPage.php:493
+#: src/Admin/SettingsPage.php:498 src/Admin/SettingsPage.php:505
 msgid "Implicit"
 msgstr "Implicit"
 
-#: src/Admin/SettingsPage.php:487
+#: src/Admin/SettingsPage.php:499
 msgid ""
 "Punctul de lucru pe care se emit documentele. „Implicit” folosește setarea "
 "din Oblio."
@@ -686,35 +764,35 @@ msgstr ""
 "Punctul de lucru pe care se emit documentele. „Implicit” folosește setarea "
 "din Oblio."
 
-#: src/Admin/SettingsPage.php:490
+#: src/Admin/SettingsPage.php:502
 msgid "Gestiune (emitere)"
 msgstr "Gestiune (emitere)"
 
-#: src/Admin/SettingsPage.php:494
+#: src/Admin/SettingsPage.php:506
 msgid "Gestiunea din care se descarcă stocul la emiterea documentelor."
 msgstr "Gestiunea din care se descarcă stocul la emiterea documentelor."
 
-#: src/Admin/SettingsPage.php:497
+#: src/Admin/SettingsPage.php:509
 msgid "Unitate de măsură"
 msgstr "Unitate de măsură"
 
-#: src/Admin/SettingsPage.php:500
+#: src/Admin/SettingsPage.php:512
 msgid "Unitatea implicită pentru produsele fără una setată."
 msgstr "Unitatea implicită pentru produsele fără una setată."
 
-#: src/Admin/SettingsPage.php:515
+#: src/Admin/SettingsPage.php:527
 msgid "Emite proformă automat"
 msgstr "Emite proformă automat"
 
-#: src/Admin/SettingsPage.php:518
+#: src/Admin/SettingsPage.php:530
 msgid "Generează o proformă automat, după regulile de mai jos."
 msgstr "Generează o proformă automat, după regulile de mai jos."
 
-#: src/Admin/SettingsPage.php:521
+#: src/Admin/SettingsPage.php:533
 msgid "La primirea comenzii"
 msgstr "La primirea comenzii"
 
-#: src/Admin/SettingsPage.php:525
+#: src/Admin/SettingsPage.php:537
 msgid ""
 "Emite proforma la recepționarea comenzii. Debifează pentru a o emite când "
 "comanda intră în anumite statusuri (alese mai jos)."
@@ -722,11 +800,11 @@ msgstr ""
 "Emite proforma la recepționarea comenzii. Debifează pentru a o emite când "
 "comanda intră în anumite statusuri (alese mai jos)."
 
-#: src/Admin/SettingsPage.php:528
+#: src/Admin/SettingsPage.php:540
 msgid "Statusuri pentru proformă"
 msgstr "Statusuri pentru proformă"
 
-#: src/Admin/SettingsPage.php:533
+#: src/Admin/SettingsPage.php:545
 msgid ""
 "Proforma se emite când comanda intră într-unul dintre aceste statusuri. "
 "Folosit doar când „La primirea comenzii” este debifat."
@@ -734,19 +812,19 @@ msgstr ""
 "Proforma se emite când comanda intră într-unul dintre aceste statusuri. "
 "Folosit doar când „La primirea comenzii” este debifat."
 
-#: src/Admin/SettingsPage.php:536
+#: src/Admin/SettingsPage.php:548
 msgid "Când se facturează o comandă cu proformă"
 msgstr "Când se facturează o comandă cu proformă"
 
-#: src/Admin/SettingsPage.php:541
+#: src/Admin/SettingsPage.php:553
 msgid "Emite factura pe baza proformei"
 msgstr "Emite factura pe baza proformei"
 
-#: src/Admin/SettingsPage.php:542
+#: src/Admin/SettingsPage.php:554
 msgid "Șterge proforma, apoi emite o factură nouă"
 msgstr "Șterge proforma, apoi emite o factură nouă"
 
-#: src/Admin/SettingsPage.php:544
+#: src/Admin/SettingsPage.php:556
 msgid ""
 "Implicit, factura se generează pe baza proformei, iar proforma rămâne în "
 "Oblio, legată de factură (așa funcționează Oblio). „Șterge” elimină proforma "
@@ -756,31 +834,31 @@ msgstr ""
 "Oblio, legată de factură (așa funcționează Oblio). „Șterge” elimină proforma "
 "din Oblio și emite o factură separată, fără legătură cu proforma."
 
-#: src/Admin/SettingsPage.php:557
+#: src/Admin/SettingsPage.php:569
 msgid "Emite factură automat"
 msgstr "Emite factură automat"
 
-#: src/Admin/SettingsPage.php:560
+#: src/Admin/SettingsPage.php:572
 msgid "Când comanda ajunge la unul din statusurile alese mai jos."
 msgstr "Când comanda ajunge la unul din statusurile alese mai jos."
 
-#: src/Admin/SettingsPage.php:563
+#: src/Admin/SettingsPage.php:575
 msgid "Când se emit facturile"
 msgstr "Când se emit facturile"
 
-#: src/Admin/SettingsPage.php:567
+#: src/Admin/SettingsPage.php:579
 msgid "La schimbarea statusului, prin coadă (recomandat)"
 msgstr "La schimbarea statusului, prin coadă (recomandat)"
 
-#: src/Admin/SettingsPage.php:568
+#: src/Admin/SettingsPage.php:580
 msgid "Instant, fără coadă"
 msgstr "Instant, fără coadă"
 
-#: src/Admin/SettingsPage.php:569
+#: src/Admin/SettingsPage.php:581
 msgid "Programat (în loturi, la interval)"
 msgstr "Programat (în loturi, la interval)"
 
-#: src/Admin/SettingsPage.php:571
+#: src/Admin/SettingsPage.php:583
 msgid ""
 "„Prin coadă” emite factura la câteva secunde după ce comanda intră în "
 "status, fără să încetinească pagina. <br>„Instant” emite pe loc, în cadrul "
@@ -794,11 +872,11 @@ msgstr ""
 "câteva secunde, dar dacă eșuează trece automat pe coadă, nu se pierde. "
 "<br>„Programat” emite periodic, util dacă factura se face abia la livrare."
 
-#: src/Admin/SettingsPage.php:574
+#: src/Admin/SettingsPage.php:586
 msgid "Interval programare"
 msgstr "Interval programare"
 
-#: src/Admin/SettingsPage.php:578
+#: src/Admin/SettingsPage.php:590
 msgid ""
 "Folosit doar în modul „Programat”. Independent de acest interval, factura se "
 "emite mai devreme dacă o altă acțiune are nevoie de ea (de exemplu, "
@@ -808,19 +886,19 @@ msgstr ""
 "emite mai devreme dacă o altă acțiune are nevoie de ea (de exemplu, "
 "trimiterea emailului cu factura)."
 
-#: src/Admin/SettingsPage.php:581
+#: src/Admin/SettingsPage.php:593
 msgid "Statusuri pentru emitere"
 msgstr "Statusuri pentru emitere"
 
-#: src/Admin/SettingsPage.php:587
+#: src/Admin/SettingsPage.php:599
 msgid "Se poate selecta unul sau mai multe statusuri."
 msgstr "Se poate selecta unul sau mai multe statusuri."
 
-#: src/Admin/SettingsPage.php:590
+#: src/Admin/SettingsPage.php:602
 msgid "Emite și la confirmarea plății"
 msgstr "Emite și la confirmarea plății"
 
-#: src/Admin/SettingsPage.php:593
+#: src/Admin/SettingsPage.php:605
 msgid ""
 "Factura se emite imediat ce WooCommerce confirmă o <strong>plată online</"
 "strong> (card, PayPal etc.), chiar dacă statusul comenzii nu este încă în "
@@ -832,31 +910,31 @@ msgstr ""
 "lista de mai sus. Plata ramburs și transferul bancar nu declanșează această "
 "opțiune. Funcționează în modurile „Prin coadă” și „Instant”."
 
-#: src/Admin/SettingsPage.php:596
+#: src/Admin/SettingsPage.php:608
 msgid "Descarcă din stoc la factura automată"
 msgstr "Descarcă din stoc la factura automată"
 
-#: src/Admin/SettingsPage.php:599
+#: src/Admin/SettingsPage.php:611
 msgid "Scade cantitățile din gestiunea Oblio când factura se emite automat."
 msgstr "Scade cantitățile din gestiunea Oblio când factura se emite automat."
 
-#: src/Admin/SettingsPage.php:602
+#: src/Admin/SettingsPage.php:614
 msgid "Scadență (zile)"
 msgstr "Scadență (zile)"
 
-#: src/Admin/SettingsPage.php:606
+#: src/Admin/SettingsPage.php:618
 msgid "Numărul de zile până la scadență. 0 = fără termen."
 msgstr "Numărul de zile până la scadență. 0 = fără termen."
 
-#: src/Admin/SettingsPage.php:614
+#: src/Admin/SettingsPage.php:626
 msgid "Storno (rambursări)"
 msgstr "Storno (rambursări)"
 
-#: src/Admin/SettingsPage.php:619
+#: src/Admin/SettingsPage.php:631
 msgid "Emite storno automat la rambursări"
 msgstr "Emite storno automat la rambursări"
 
-#: src/Admin/SettingsPage.php:622
+#: src/Admin/SettingsPage.php:634
 msgid ""
 "La o rambursare WooCommerce (parțială sau totală) se emite un storno în "
 "Oblio."
@@ -864,11 +942,11 @@ msgstr ""
 "La o rambursare WooCommerce (parțială sau totală) se emite un storno în "
 "Oblio."
 
-#: src/Admin/SettingsPage.php:639
+#: src/Admin/SettingsPage.php:651
 msgid "Emite storno la retururi (experimental)"
 msgstr "Emite storno la retururi (experimental)"
 
-#: src/Admin/SettingsPage.php:642
+#: src/Admin/SettingsPage.php:654
 msgid ""
 "Experimental: funcția „Returns” din WooCommerce nu are încă un API stabil, "
 "așa că integrarea folosește hook-uri presupuse (filtrabile). Necesită "
@@ -878,11 +956,11 @@ msgstr ""
 "așa că integrarea folosește hook-uri presupuse (filtrabile). Necesită "
 "funcția „Returns” activă. A nu se folosi în producție fără testare."
 
-#: src/Admin/SettingsPage.php:653
+#: src/Admin/SettingsPage.php:665
 msgid "OSS: Emite în EUR pentru clienții din afara României"
 msgstr "OSS: Emite în EUR pentru clienții din afara României"
 
-#: src/Admin/SettingsPage.php:656
+#: src/Admin/SettingsPage.php:668
 msgid ""
 "Documentele pentru adrese de facturare din afara României se emit <strong>în "
 "EUR</strong>. Oblio convertește prețurile din moneda comenzii la cursul din "
@@ -896,7 +974,7 @@ msgstr ""
 "apar incluse în prețul produsului. Această setare <strong>nu impactează TVA-"
 "ul.</strong>"
 
-#: src/Admin/SettingsPage.php:659
+#: src/Admin/SettingsPage.php:671
 msgid ""
 "Înainte să luați decizii în această secțiune, vă recomandăm să discutați cu "
 "dezvoltatorul magazinului și contabilul firmei!"
@@ -904,12 +982,12 @@ msgstr ""
 "Înainte să luați decizii în această secțiune, vă recomandăm să discutați cu "
 "dezvoltatorul magazinului și contabilul firmei!"
 
-#: src/Admin/SettingsPage.php:665 src/Admin/SettingsPage.php:696
+#: src/Admin/SettingsPage.php:677 src/Admin/SettingsPage.php:708
 msgid "Cote TVA"
 msgstr "Cote TVA"
 
 #. translators: %s: link to the WooCommerce general settings
-#: src/Admin/SettingsPage.php:669
+#: src/Admin/SettingsPage.php:681
 #, php-format
 msgid ""
 "<strong>Taxele sunt dezactivate în WooCommerce.</strong> Liniile se trimit "
@@ -918,15 +996,15 @@ msgstr ""
 "<strong>Taxele sunt dezactivate în WooCommerce.</strong> Liniile se trimit "
 "fără TVA, iar Oblio aplică setările contului. Le poți activa din %s."
 
-#: src/Admin/SettingsPage.php:670
+#: src/Admin/SettingsPage.php:682
 msgid "WooCommerce → Setări → General"
 msgstr "WooCommerce → Setări → General"
 
-#: src/Admin/SettingsPage.php:679
+#: src/Admin/SettingsPage.php:691
 msgid "Monedă documente"
 msgstr "Monedă documente"
 
-#: src/Admin/SettingsPage.php:698
+#: src/Admin/SettingsPage.php:710
 msgid ""
 "Fiecare poziție de pe documentele emise, primesc ca și TVA categoria din "
 "Oblio cu <strong>același procent</strong>!<br> O cotă de TVA nouă sau "
@@ -938,12 +1016,12 @@ msgstr ""
 "schimbată înseamnă o <strong>categorie nouă</strong> în Oblio, numită după "
 "procent (de ex. „25.5”)."
 
-#: src/Admin/SettingsPage.php:706
+#: src/Admin/SettingsPage.php:722
 msgid "Categorie de taxare pentru produse fără TVA"
 msgstr "Categorie de taxare pentru produse fără TVA"
 
 #. translators: %s: link to Oblio's VAT categories page
-#: src/Admin/SettingsPage.php:713
+#: src/Admin/SettingsPage.php:729
 #, php-format
 msgid ""
 "Categoria de <strong>0%%</strong> folosită pentru liniile fără TVA. Lista "
@@ -952,7 +1030,7 @@ msgstr ""
 "Categoria de <strong>0%%</strong> folosită pentru liniile fără TVA. Lista "
 "provine din: %s."
 
-#: src/Admin/SettingsPage.php:716
+#: src/Admin/SettingsPage.php:732
 msgid ""
 "De exemplu SDD (scutit cu drept de deducere), SFDD (scutit fără drept de "
 "deducere), Scutita sau Taxare inversa."
@@ -960,12 +1038,12 @@ msgstr ""
 "De exemplu SDD (scutit cu drept de deducere), SFDD (scutit fără drept de "
 "deducere), Scutita sau Taxare inversa."
 
-#: src/Admin/SettingsPage.php:723
+#: src/Admin/SettingsPage.php:739
 msgid "Cote TVA UE"
 msgstr "Cote TVA UE"
 
 #. translators: 1: plugin link, 2: plugin version
-#: src/Admin/SettingsPage.php:763
+#: src/Admin/SettingsPage.php:779
 #, php-format
 msgid ""
 "Persoană fizică / juridică, CUI, CNP, Reg. Com., bancă și IBAN se preiau din "
@@ -975,7 +1053,7 @@ msgstr ""
 "<strong>%1$s</strong> (versiunea %2$s, activ)."
 
 #. translators: %s: plugin link
-#: src/Admin/SettingsPage.php:770
+#: src/Admin/SettingsPage.php:786
 #, php-format
 msgid ""
 "<strong>Recomandăm:</strong> pluginul gratuit %s, pentru posibilitatea "
@@ -990,57 +1068,57 @@ msgstr ""
 "(sau altul) FGSync va căuta în câmpurile din comandă, dar nu putem garanta "
 "detectarea lor corectă/completă."
 
-#: src/Admin/SettingsPage.php:778
+#: src/Admin/SettingsPage.php:794
 msgid "Încasare („marchează ca plătit”)"
 msgstr "Încasare („marchează ca plătit”)"
 
-#: src/Admin/SettingsPage.php:780
+#: src/Admin/SettingsPage.php:796
 msgid ""
 "Marchează facturile ca încasate în Oblio, în funcție de metoda de plată."
 msgstr ""
 "Marchează facturile ca încasate în Oblio, în funcție de metoda de plată."
 
-#: src/Admin/SettingsPage.php:784
+#: src/Admin/SettingsPage.php:800
 msgid "Mod încasare"
 msgstr "Mod încasare"
 
-#: src/Admin/SettingsPage.php:788 src/Admin/SettingsPage.php:920
+#: src/Admin/SettingsPage.php:804 src/Admin/SettingsPage.php:936
 msgid "Dezactivat"
 msgstr "Dezactivat"
 
-#: src/Admin/SettingsPage.php:789
+#: src/Admin/SettingsPage.php:805
 msgid "Doar plăți cu cardul (nu ramburs / transfer / cec)"
 msgstr "Doar plăți cu cardul (nu ramburs / transfer / cec)"
 
-#: src/Admin/SettingsPage.php:790
+#: src/Admin/SettingsPage.php:806
 msgid "Toate metodele (cu excepții)"
 msgstr "Toate metodele (cu excepții)"
 
-#: src/Admin/SettingsPage.php:791
+#: src/Admin/SettingsPage.php:807
 msgid "Doar metodele selectate"
 msgstr "Doar metodele selectate"
 
-#: src/Admin/SettingsPage.php:795
+#: src/Admin/SettingsPage.php:811
 msgid "Metode încasate"
 msgstr "Metode încasate"
 
-#: src/Admin/SettingsPage.php:800
+#: src/Admin/SettingsPage.php:816
 msgid "Folosit când modul este „Doar metodele selectate”."
 msgstr "Folosit când modul este „Doar metodele selectate”."
 
-#: src/Admin/SettingsPage.php:803
+#: src/Admin/SettingsPage.php:819
 msgid "Excepții"
 msgstr "Excepții"
 
-#: src/Admin/SettingsPage.php:808
+#: src/Admin/SettingsPage.php:824
 msgid "Aceste metode NU se marchează ca încasate."
 msgstr "Aceste metode NU se marchează ca încasate."
 
-#: src/Admin/SettingsPage.php:820 src/Admin/StatusPanel.php:128
+#: src/Admin/SettingsPage.php:836 src/Admin/StatusPanel.php:132
 msgid "Sincronizare stoc"
 msgstr "Sincronizare stoc"
 
-#: src/Admin/SettingsPage.php:822
+#: src/Admin/SettingsPage.php:838
 msgid ""
 "Poți să preiei stocul (și prețul) din Oblio în WooCommerce. <u>Codul "
 "produsului</u> Oblio trebuie să fie identic cu SKU-ul din WooCommerce. <br>O "
@@ -1054,36 +1132,36 @@ msgstr ""
 "produsul modificat, iar durata este proporțională cu numărul de modificări "
 "necesare."
 
-#: src/Admin/SettingsPage.php:826
+#: src/Admin/SettingsPage.php:842
 msgid "Mod sincronizare"
 msgstr "Mod sincronizare"
 
-#: src/Admin/SettingsPage.php:831
+#: src/Admin/SettingsPage.php:847
 msgid "Dezactivată"
 msgstr "Dezactivată"
 
-#: src/Admin/SettingsPage.php:832
+#: src/Admin/SettingsPage.php:848
 msgid "Programată"
 msgstr "Programată"
 
-#: src/Admin/SettingsPage.php:834
+#: src/Admin/SettingsPage.php:850
 msgid "Rulează la un interval fix definit mai jos și preia toate modificările."
 msgstr ""
 "Rulează la un interval fix definit mai jos și preia toate modificările."
 
-#: src/Admin/SettingsPage.php:837
+#: src/Admin/SettingsPage.php:853
 msgid "Interval"
 msgstr "Interval"
 
-#: src/Admin/SettingsPage.php:841
+#: src/Admin/SettingsPage.php:857
 msgid "Cât de des rulează sincronizarea programată."
 msgstr "Cât de des rulează sincronizarea programată."
 
-#: src/Admin/SettingsPage.php:844
+#: src/Admin/SettingsPage.php:860
 msgid "Gestiuni (locații)"
 msgstr "Gestiuni (locații)"
 
-#: src/Admin/SettingsPage.php:849
+#: src/Admin/SettingsPage.php:865
 msgid ""
 "Implicit - stocul se însumează pe locațiile selectate. <br>Lăsați câmpul gol "
 "pentru a le prelua pe toate SAU selectați locația de unde doriți "
@@ -1093,11 +1171,11 @@ msgstr ""
 "pentru a le prelua pe toate SAU selectați locația de unde doriți "
 "actualizarea de stoc"
 
-#: src/Admin/SettingsPage.php:852
+#: src/Admin/SettingsPage.php:868
 msgid "Actualizează prețul la sincronizare"
 msgstr "Actualizează prețul la sincronizare"
 
-#: src/Admin/SettingsPage.php:855
+#: src/Admin/SettingsPage.php:871
 msgid ""
 "Preia prețul produsului din Oblio ca preț normal. Prețul promoțional se "
 "păstrează, cu excepția cazului în care devine mai mare sau egal cu noul preț."
@@ -1105,12 +1183,12 @@ msgstr ""
 "Preia prețul produsului din Oblio ca preț normal. Prețul promoțional se "
 "păstrează, cu excepția cazului în care devine mai mare sau egal cu noul preț."
 
-#: src/Admin/SettingsPage.php:858
+#: src/Admin/SettingsPage.php:874
 msgid "Sincronizează doar produsele cu același tip"
 msgstr "Sincronizează doar produsele cu același tip"
 
 #. translators: %s: link to the Avansat settings tab
-#: src/Admin/SettingsPage.php:864
+#: src/Admin/SettingsPage.php:880
 #, php-format
 msgid ""
 "Un produs din Oblio cu alt tip decât cel din magazin (de ex. Marfa față de "
@@ -1121,11 +1199,11 @@ msgstr ""
 "Produs finit) este sărit, chiar dacă are același cod. Tipul din magazin este "
 "cel setat pe produs sau tipul implicit din %s."
 
-#: src/Admin/SettingsPage.php:869
+#: src/Admin/SettingsPage.php:885
 msgid "Rezervă stoc pentru comenzi nefacturate"
 msgstr "Rezervă stoc pentru comenzi nefacturate"
 
-#: src/Admin/SettingsPage.php:872
+#: src/Admin/SettingsPage.php:888
 msgid ""
 "Scade din stoc comenzile active, cu statusurile și din intervalul alese mai "
 "jos."
@@ -1133,11 +1211,11 @@ msgstr ""
 "Scade din stoc comenzile active, cu statusurile și din intervalul alese mai "
 "jos."
 
-#: src/Admin/SettingsPage.php:875
+#: src/Admin/SettingsPage.php:891
 msgid "Statusuri pentru rezervare"
 msgstr "Statusuri pentru rezervare"
 
-#: src/Admin/SettingsPage.php:881
+#: src/Admin/SettingsPage.php:897
 msgid ""
 "Comenzile în aceste statusuri rezervă stoc până la emiterea avizului sau a "
 "facturii cu descărcare din gestiune. Fără niciun status ales, nu se rezervă "
@@ -1147,11 +1225,11 @@ msgstr ""
 "facturii cu descărcare din gestiune. Fără niciun status ales, nu se rezervă "
 "nimic."
 
-#: src/Admin/SettingsPage.php:884
+#: src/Admin/SettingsPage.php:900
 msgid "Interval rezervare (zile)"
 msgstr "Interval rezervare (zile)"
 
-#: src/Admin/SettingsPage.php:892
+#: src/Admin/SettingsPage.php:908
 msgid ""
 "Câte zile în urmă se caută comenzile nefacturate care rezervă stoc. Implicit "
 "30."
@@ -1159,23 +1237,23 @@ msgstr ""
 "Câte zile în urmă se caută comenzile nefacturate care rezervă stoc. Implicit "
 "30."
 
-#: src/Admin/SettingsPage.php:910
+#: src/Admin/SettingsPage.php:926
 msgid "Email către clienți"
 msgstr "Email către clienți"
 
-#: src/Admin/SettingsPage.php:915
+#: src/Admin/SettingsPage.php:931
 msgid "Mod notificare"
 msgstr "Mod notificare"
 
-#: src/Admin/SettingsPage.php:921
+#: src/Admin/SettingsPage.php:937
 msgid "Nativ în mail-ul WooCommerce"
 msgstr "Nativ în mail-ul WooCommerce"
 
-#: src/Admin/SettingsPage.php:922
+#: src/Admin/SettingsPage.php:938
 msgid "Email separat (la emitere)"
 msgstr "Email separat (la emitere)"
 
-#: src/Admin/SettingsPage.php:924
+#: src/Admin/SettingsPage.php:940
 msgid ""
 "<strong>Email separat</strong> - trimite un mesaj propriu la emiterea "
 "documentului.<br><strong>Buton</strong> - adaugă un buton către factură în "
@@ -1189,41 +1267,41 @@ msgstr ""
 "la trimiterea acelui email, atunci aceasta este emisă pe loc (chiar dacă "
 "emiterea automată este oprită)!"
 
-#: src/Admin/SettingsPage.php:928
+#: src/Admin/SettingsPage.php:944
 msgid "De la (email)"
 msgstr "De la (email)"
 
-#: src/Admin/SettingsPage.php:931
+#: src/Admin/SettingsPage.php:947
 msgid "Adresa afișată ca expeditor. Gol = adresa site-ului."
 msgstr "Adresa afișată ca expeditor. Gol = adresa site-ului."
 
-#: src/Admin/SettingsPage.php:934
+#: src/Admin/SettingsPage.php:950
 msgid "CC"
 msgstr "CC"
 
-#: src/Admin/SettingsPage.php:937
+#: src/Admin/SettingsPage.php:953
 msgid "Adrese suplimentare în copie, separate prin virgulă."
 msgstr "Adrese suplimentare în copie, separate prin virgulă."
 
-#: src/Admin/SettingsPage.php:940
+#: src/Admin/SettingsPage.php:956
 msgid "Subiect"
 msgstr "Subiect"
 
-#: src/Admin/SettingsPage.php:947
+#: src/Admin/SettingsPage.php:963
 msgid "Mesaj"
 msgstr "Mesaj"
 
 #. translators: %s: list of tokens
-#: src/Admin/SettingsPage.php:953 src/Admin/SettingsPage.php:1038
+#: src/Admin/SettingsPage.php:969 src/Admin/SettingsPage.php:1054
 #, php-format
 msgid "Taguri: %s"
 msgstr "Taguri: %s"
 
-#: src/Admin/SettingsPage.php:958
+#: src/Admin/SettingsPage.php:974
 msgid "Status de comandă"
 msgstr "Status de comandă"
 
-#: src/Admin/SettingsPage.php:964
+#: src/Admin/SettingsPage.php:980
 msgid ""
 "Butonul apare în emailurile WooCommerce pentru aceste statusuri (ex. "
 "„Finalizată / Completed”)."
@@ -1231,19 +1309,19 @@ msgstr ""
 "Butonul apare în emailurile WooCommerce pentru aceste statusuri (ex. "
 "„Finalizată / Completed”)."
 
-#: src/Admin/SettingsPage.php:967
+#: src/Admin/SettingsPage.php:983
 msgid "Text buton"
 msgstr "Text buton"
 
-#: src/Admin/SettingsPage.php:971
+#: src/Admin/SettingsPage.php:987
 msgid "Textul afișat pe butonul din email."
 msgstr "Textul afișat pe butonul din email."
 
-#: src/Admin/SettingsPage.php:974
+#: src/Admin/SettingsPage.php:990
 msgid "Culoare personalizată"
 msgstr "Culoare personalizată"
 
-#: src/Admin/SettingsPage.php:978
+#: src/Admin/SettingsPage.php:994
 msgid ""
 "Implicit, butonul arată ca butoanele din emailurile WooCommerce și folosește "
 "culoarea de bază din WooCommerce → Setări → Emailuri. Bifează doar dacă vrei "
@@ -1253,43 +1331,43 @@ msgstr ""
 "culoarea de bază din WooCommerce → Setări → Emailuri. Bifează doar dacă vrei "
 "altă culoare."
 
-#: src/Admin/SettingsPage.php:981
+#: src/Admin/SettingsPage.php:997
 msgid "Culoare buton"
 msgstr "Culoare buton"
 
-#: src/Admin/SettingsPage.php:986
+#: src/Admin/SettingsPage.php:1002
 msgid "Textul butonului devine alb sau negru, după cum se citește mai bine."
 msgstr "Textul butonului devine alb sau negru, după cum se citește mai bine."
 
-#: src/Admin/SettingsPage.php:1000
+#: src/Admin/SettingsPage.php:1016
 msgid "Opțiuni avansate"
 msgstr "Opțiuni avansate"
 
-#: src/Admin/SettingsPage.php:1005
+#: src/Admin/SettingsPage.php:1021
 msgid "Limbă document"
 msgstr "Limbă document"
 
-#: src/Admin/SettingsPage.php:1009
+#: src/Admin/SettingsPage.php:1025
 msgid "Limba în care se emit documentele în Oblio."
 msgstr "Limba în care se emit documentele în Oblio."
 
-#: src/Admin/SettingsPage.php:1012
+#: src/Admin/SettingsPage.php:1028
 msgid "Tip produs implicit"
 msgstr "Tip produs implicit"
 
-#: src/Admin/SettingsPage.php:1016
+#: src/Admin/SettingsPage.php:1032
 msgid "Tipul cu care se trimit produsele noi către Oblio."
 msgstr "Tipul cu care se trimit produsele noi către Oblio."
 
-#: src/Admin/SettingsPage.php:1019
+#: src/Admin/SettingsPage.php:1035
 msgid "Tip produs pentru produse virtuale"
 msgstr "Tip produs pentru produse virtuale"
 
-#: src/Admin/SettingsPage.php:1022
+#: src/Admin/SettingsPage.php:1038
 msgid "La fel ca tipul implicit"
 msgstr "La fel ca tipul implicit"
 
-#: src/Admin/SettingsPage.php:1023
+#: src/Admin/SettingsPage.php:1039
 msgid ""
 "Pentru produsele marcate <strong>virtuale</strong> în WooCommerce (de ex. "
 "digitale, descărcabile), de obicei „Serviciu”. Tipul setat pe produs are "
@@ -1299,39 +1377,39 @@ msgstr ""
 "digitale, descărcabile), de obicei „Serviciu”. Tipul setat pe produs are "
 "prioritate."
 
-#: src/Admin/SettingsPage.php:1026
+#: src/Admin/SettingsPage.php:1042
 msgid "Adaugă mențiuni"
 msgstr "Adaugă mențiuni"
 
-#: src/Admin/SettingsPage.php:1030
+#: src/Admin/SettingsPage.php:1046
 msgid "Trimite textul de mai jos în câmpul „Mențiuni” al documentului."
 msgstr "Trimite textul de mai jos în câmpul „Mențiuni” al documentului."
 
-#: src/Admin/SettingsPage.php:1033
+#: src/Admin/SettingsPage.php:1049
 msgid "Mențiuni"
 msgstr "Mențiuni"
 
-#: src/Admin/SettingsPage.php:1041
+#: src/Admin/SettingsPage.php:1057
 msgid "Întocmit de"
 msgstr "Întocmit de"
 
-#: src/Admin/SettingsPage.php:1044
+#: src/Admin/SettingsPage.php:1060
 msgid "Numele persoanei care apare ca întocmitor al documentului."
 msgstr "Numele persoanei care apare ca întocmitor al documentului."
 
-#: src/Admin/SettingsPage.php:1047
+#: src/Admin/SettingsPage.php:1063
 msgid "Delegat"
 msgstr "Delegat"
 
-#: src/Admin/SettingsPage.php:1050
+#: src/Admin/SettingsPage.php:1066
 msgid "Numele delegatului, dacă documentul îl cere."
 msgstr "Numele delegatului, dacă documentul îl cere."
 
-#: src/Admin/SettingsPage.php:1053
+#: src/Admin/SettingsPage.php:1069
 msgid "Completează automat datele firmelor după CIF"
 msgstr "Completează automat datele firmelor după CIF"
 
-#: src/Admin/SettingsPage.php:1056
+#: src/Admin/SettingsPage.php:1072
 msgid ""
 "La comenzile tip B2B, preia datele firmei din Oblio pe baza CIF-ului pentru "
 "a fi folosite în datele de facturare"
@@ -1339,45 +1417,45 @@ msgstr ""
 "La comenzile tip B2B, preia datele firmei din Oblio pe baza CIF-ului pentru "
 "a fi folosite în datele de facturare"
 
-#: src/Admin/SettingsPage.php:1059
+#: src/Admin/SettingsPage.php:1075
 msgid "Ascunde detalii produs"
 msgstr "Ascunde detalii produs"
 
-#: src/Admin/SettingsPage.php:1062
+#: src/Admin/SettingsPage.php:1078
 msgid "Trece pe document doar numele produsului, fără descriere."
 msgstr "Trece pe document doar numele produsului, fără descriere."
 
-#: src/Admin/SettingsPage.php:1065
+#: src/Admin/SettingsPage.php:1081
 msgid "Include discountul în prețul produsului"
 msgstr "Include discountul în prețul produsului"
 
-#: src/Admin/SettingsPage.php:1068
+#: src/Admin/SettingsPage.php:1084
 msgid "Scade discountul direct din preț, fără o linie separată de reducere."
 msgstr "Scade discountul direct din preț, fără o linie separată de reducere."
 
-#: src/Admin/SettingsPage.php:1071
+#: src/Admin/SettingsPage.php:1087
 msgid "NU salva prețul în Oblio la emitere"
 msgstr "NU salva prețul în Oblio la emitere"
 
-#: src/Admin/SettingsPage.php:1074
+#: src/Admin/SettingsPage.php:1090
 msgid ""
 "Emite documentul fără a actualiza prețul produsului în nomenclatorul Oblio."
 msgstr ""
 "Emite documentul fără a actualiza prețul produsului în nomenclatorul Oblio."
 
-#: src/Admin/SettingsPage.php:1077
+#: src/Admin/SettingsPage.php:1093
 msgid "Produse pachet (Bundles)"
 msgstr "Produse pachet (Bundles)"
 
-#: src/Admin/SettingsPage.php:1082
+#: src/Admin/SettingsPage.php:1098
 msgid "AUTOMAT: facturează componentele (recomandat)"
 msgstr "AUTOMAT: facturează componentele (recomandat)"
 
-#: src/Admin/SettingsPage.php:1083
+#: src/Admin/SettingsPage.php:1099
 msgid "INCLUDE linia pachetului (trebuie să aibă stoc)"
 msgstr "INCLUDE linia pachetului (trebuie să aibă stoc)"
 
-#: src/Admin/SettingsPage.php:1087
+#: src/Admin/SettingsPage.php:1103
 msgid ""
 "Doar componentele sunt facturate și scad din stoc; linia pachetului nu are "
 "cod propriu în Oblio. Dacă pachetul are preț propriu (ex. pachet "
@@ -1389,7 +1467,7 @@ msgstr ""
 "promoțional), prețul lui se împarte pe componente. Dacă nu descarci stoc "
 "prin Oblio, „Include” poate fi mai clar pe factură."
 
-#: src/Admin/SettingsPage.php:1088
+#: src/Admin/SettingsPage.php:1104
 msgid ""
 "Necesită plugin-ul WooCommerce Product Bundles (tipul de produs „bundle” nu "
 "este disponibil)."
@@ -1397,57 +1475,57 @@ msgstr ""
 "Necesită plugin-ul WooCommerce Product Bundles (tipul de produs „bundle” nu "
 "este disponibil)."
 
-#: src/Admin/SettingsPage.php:1091
+#: src/Admin/SettingsPage.php:1107
 msgid "Jurnalizare / debug"
 msgstr "Jurnalizare / debug"
 
 #. translators: %s: link to the activity log on the Stare tab
-#: src/Admin/SettingsPage.php:1096
+#: src/Admin/SettingsPage.php:1112
 #, php-format
 msgid "Adaugă intrări detaliate în jurnalul WooCommerce, le poți vedea în %s."
 msgstr "Adaugă intrări detaliate în jurnalul WooCommerce, le poți vedea în %s."
 
-#: src/Admin/SettingsPage.php:1097
+#: src/Admin/SettingsPage.php:1113
 msgid "Stare → Jurnal activitate"
 msgstr "Stare → Jurnal activitate"
 
-#: src/Admin/SettingsPage.php:1158 src/Admin/SettingsPage.php:1171
+#: src/Admin/SettingsPage.php:1174 src/Admin/SettingsPage.php:1187
 msgid "La fiecare oră"
 msgstr "La fiecare oră"
 
-#: src/Admin/SettingsPage.php:1159 src/Admin/SettingsPage.php:1173
+#: src/Admin/SettingsPage.php:1175 src/Admin/SettingsPage.php:1189
 msgid "La fiecare 6 ore"
 msgstr "La fiecare 6 ore"
 
-#: src/Admin/SettingsPage.php:1160 src/Admin/SettingsPage.php:1174
+#: src/Admin/SettingsPage.php:1176 src/Admin/SettingsPage.php:1190
 msgid "La fiecare 12 ore"
 msgstr "La fiecare 12 ore"
 
-#: src/Admin/SettingsPage.php:1161
+#: src/Admin/SettingsPage.php:1177
 msgid "La fiecare 24 ore"
 msgstr "La fiecare 24 ore"
 
-#: src/Admin/SettingsPage.php:1167
+#: src/Admin/SettingsPage.php:1183
 msgid "La fiecare minut"
 msgstr "La fiecare minut"
 
-#: src/Admin/SettingsPage.php:1168
+#: src/Admin/SettingsPage.php:1184
 msgid "La fiecare 5 minute"
 msgstr "La fiecare 5 minute"
 
-#: src/Admin/SettingsPage.php:1169
+#: src/Admin/SettingsPage.php:1185
 msgid "La fiecare 15 minute"
 msgstr "La fiecare 15 minute"
 
-#: src/Admin/SettingsPage.php:1170
+#: src/Admin/SettingsPage.php:1186
 msgid "La fiecare 30 de minute"
 msgstr "La fiecare 30 de minute"
 
-#: src/Admin/SettingsPage.php:1172
+#: src/Admin/SettingsPage.php:1188
 msgid "La fiecare 3 ore"
 msgstr "La fiecare 3 ore"
 
-#: src/Admin/SettingsPage.php:1214
+#: src/Admin/SettingsPage.php:1230
 msgid ""
 "<strong>Firma nu folosește gestiune de stoc în Oblio</strong>, deci această "
 "opțiune nu se aplică."
@@ -1455,20 +1533,20 @@ msgstr ""
 "<strong>Firma nu folosește gestiune de stoc în Oblio</strong>, deci această "
 "opțiune nu se aplică."
 
-#: src/Admin/SettingsPage.php:1239
+#: src/Admin/SettingsPage.php:1255
 msgid "gestiunea implicită din Oblio"
 msgstr "gestiunea implicită din Oblio"
 
-#: src/Admin/SettingsPage.php:1259
+#: src/Admin/SettingsPage.php:1275
 msgid "„Gestiune (emitere)”"
 msgstr "„Gestiune (emitere)”"
 
-#: src/Admin/SettingsPage.php:1260
+#: src/Admin/SettingsPage.php:1276
 msgid "„Gestiuni (locații)”"
 msgstr "„Gestiuni (locații)”"
 
 #. translators: 1: gestiuni the shop sells stock from, 2: gestiunea documents take stock from, 3: link to the paired setting
-#: src/Admin/SettingsPage.php:1266
+#: src/Admin/SettingsPage.php:1282
 #, php-format
 msgid ""
 "<strong>Atenție:</strong> magazinul vinde stocul din %1$s, dar facturile și "
@@ -1483,41 +1561,41 @@ msgstr ""
 "Sincronizează doar gestiunea de emitere sau transferă stocul în ea înainte "
 "de facturare. Vezi și %3$s."
 
-#: src/Admin/SettingsPage.php:1296
+#: src/Admin/SettingsPage.php:1312
 msgid "••••••••(setat, lasă gol pentru a păstra)"
 msgstr "••••••••(setat, lasă gol pentru a păstra)"
 
-#: src/Admin/SettingsPage.php:1301
+#: src/Admin/SettingsPage.php:1317
 msgid "API secret"
 msgstr "API secret"
 
 #. translators: %s: link to the Oblio account settings page
-#: src/Admin/SettingsPage.php:1312
+#: src/Admin/SettingsPage.php:1328
 #, php-format
 msgid "Cheia API se găsește în Oblio → Contul meu → Setări → Date cont. %s"
 msgstr "Cheia API se găsește în Oblio → Contul meu → Setări → Date cont. %s"
 
-#: src/Admin/SettingsPage.php:1313
+#: src/Admin/SettingsPage.php:1329
 msgid "Deschide setările Oblio ↗"
 msgstr "Deschide setările Oblio ↗"
 
-#: src/Admin/SettingsPage.php:1330
+#: src/Admin/SettingsPage.php:1346
 msgid "Preia ultimele date"
 msgstr "Preia ultimele date"
 
-#: src/Admin/SettingsPage.php:1332
+#: src/Admin/SettingsPage.php:1348
 msgid "Verifică datele de conectare și încarcă firma și seriile din Oblio."
 msgstr "Verifică datele de conectare și încarcă firma și seriile din Oblio."
 
-#: src/Admin/SettingsPage.php:1346
+#: src/Admin/SettingsPage.php:1362
 msgid "Import din pluginul vechi"
 msgstr "Import din pluginul vechi"
 
-#: src/Admin/SettingsPage.php:1349
+#: src/Admin/SettingsPage.php:1365
 msgid "Importă setările"
 msgstr "Importă setările"
 
-#: src/Admin/SettingsPage.php:1351
+#: src/Admin/SettingsPage.php:1367
 msgid ""
 "Copiază setările din „WooCommerce Oblio”. Facturile deja emise se afișează "
 "automat."
@@ -1525,15 +1603,15 @@ msgstr ""
 "Copiază setările din „WooCommerce Oblio”. Facturile deja emise se afișează "
 "automat."
 
-#: src/Admin/SettingsPage.php:1364
+#: src/Admin/SettingsPage.php:1380
 msgid "Sincronizare manuală"
 msgstr "Sincronizare manuală"
 
-#: src/Admin/SettingsPage.php:1368
+#: src/Admin/SettingsPage.php:1384
 msgid "Sincronizează acum"
 msgstr "Sincronizează acum"
 
-#: src/Admin/SettingsPage.php:1370
+#: src/Admin/SettingsPage.php:1386
 msgid ""
 "Rulează sincronizare completă în fundal, prin pași succesivi; poate dura "
 "câteva minute pe cataloage mari. Poți părăsi pagina, sincronizarea continuă."
@@ -1541,7 +1619,7 @@ msgstr ""
 "Rulează sincronizare completă în fundal, prin pași succesivi; poate dura "
 "câteva minute pe cataloage mari. Poți părăsi pagina, sincronizarea continuă."
 
-#: src/Admin/SettingsPage.php:1373
+#: src/Admin/SettingsPage.php:1389
 msgid ""
 "O sincronizare pare blocată (probabil întreruptă de server înainte să "
 "termine). Dacă nu pornește din nou de la sine, o poți debloca manual:"
@@ -1549,25 +1627,25 @@ msgstr ""
 "O sincronizare pare blocată (probabil întreruptă de server înainte să "
 "termine). Dacă nu pornește din nou de la sine, o poți debloca manual:"
 
-#: src/Admin/SettingsPage.php:1374 src/Admin/StatusPanel.php:186
+#: src/Admin/SettingsPage.php:1390 src/Admin/StatusPanel.php:190
 msgid "Deblochează sincronizarea"
 msgstr "Deblochează sincronizarea"
 
 #. translators: %s: human time diff
-#: src/Admin/SettingsPage.php:1384
+#: src/Admin/SettingsPage.php:1400
 #, php-format
 msgid "<strong>Ultima sincronizare:</strong> %s în urmă."
 msgstr "<strong>Ultima sincronizare:</strong> %s în urmă."
 
 #. translators: %s: link to the "Mod sincronizare" setting
-#: src/Admin/SettingsPage.php:1396
+#: src/Admin/SettingsPage.php:1412
 #, php-format
 msgid ""
 "Alege un %s (altul decât „Dezactivată”) pentru a putea sincroniza manual."
 msgstr ""
 "Alege un %s (altul decât „Dezactivată”) pentru a putea sincroniza manual."
 
-#: src/Admin/SettingsPage.php:1397
+#: src/Admin/SettingsPage.php:1413
 msgid "mod de sincronizare"
 msgstr "mod de sincronizare"
 
@@ -1583,75 +1661,103 @@ msgstr "Setările FGSync pentru Oblio sunt pe pagina dedicată."
 msgid "Deschide setările Oblio"
 msgstr "Deschide setările Oblio"
 
-#: src/Admin/StatusPanel.php:95
+#: src/Admin/ShippingTaxCheck.php:77
+msgid "Transport fără TVA"
+msgstr "Transport fără TVA"
+
+#. translators: 1: orders with untaxed shipping, 2: recent orders with shipping, 3: example order numbers, 4: untaxed VAT category name
+#: src/Admin/ShippingTaxCheck.php:81
+#, php-format
+msgid ""
+"În %1$d din ultimele %2$d comenzi cu transport, produsele au TVA, dar "
+"transportul nu (de exemplu %3$s). Liniile de transport ajung în Oblio cu "
+"%4$s 0%%."
+msgstr ""
+"În %1$d din ultimele %2$d comenzi cu transport, produsele au TVA, dar "
+"transportul nu (de exemplu %3$s). Liniile de transport ajung în Oblio cu "
+"%4$s 0%%."
+
+#. translators: %s: link to the WooCommerce tax rates
+#: src/Admin/ShippingTaxCheck.php:91
+#, php-format
+msgid ""
+"Dacă transportul trebuie taxat, verifică în %s că rândul cotei are bifat "
+"„Transport” și că metoda de livrare sau pluginul de curierat marchează "
+"transportul ca taxabil."
+msgstr ""
+"Dacă transportul trebuie taxat, verifică în %s că rândul cotei are bifat "
+"„Transport” și că metoda de livrare sau pluginul de curierat marchează "
+"transportul ca taxabil."
+
+#: src/Admin/StatusPanel.php:99
 msgid "Bulină de stare conexiune cu Oblio.eu"
 msgstr "Bulină de stare conexiune cu Oblio.eu"
 
-#: src/Admin/StatusPanel.php:105
+#: src/Admin/StatusPanel.php:109
 msgid "Conexiune"
 msgstr "Conexiune"
 
-#: src/Admin/StatusPanel.php:106
+#: src/Admin/StatusPanel.php:110
 msgid "Configurată"
 msgstr "Configurată"
 
-#: src/Admin/StatusPanel.php:106
+#: src/Admin/StatusPanel.php:110
 msgid "Neconfigurată"
 msgstr "Neconfigurată"
 
 #. translators: %s: link to the Conectare tab
-#: src/Admin/StatusPanel.php:109
+#: src/Admin/StatusPanel.php:113
 #, php-format
 msgid "Introdu datele în %s"
 msgstr "Introdu datele în %s"
 
-#: src/Admin/StatusPanel.php:115
+#: src/Admin/StatusPanel.php:119
 msgid "Documente azi"
 msgstr "Documente azi"
 
-#: src/Admin/StatusPanel.php:117
+#: src/Admin/StatusPanel.php:121
 msgid "aprox. · din jurnalul fișier"
 msgstr "aprox. · din jurnalul fișier"
 
 #. translators: %d: number of pending queue jobs
-#: src/Admin/StatusPanel.php:121
+#: src/Admin/StatusPanel.php:125
 #, php-format
 msgid "%d în așteptare"
 msgstr "%d în așteptare"
 
-#: src/Admin/StatusPanel.php:123
+#: src/Admin/StatusPanel.php:127
 msgid "Coadă"
 msgstr "Coadă"
 
-#: src/Admin/StatusPanel.php:125
+#: src/Admin/StatusPanel.php:129
 msgid "active / eșuate"
 msgstr "active / eșuate"
 
-#: src/Admin/StatusPanel.php:129
+#: src/Admin/StatusPanel.php:133
 msgid "niciodată"
 msgstr "niciodată"
 
-#: src/Admin/StatusPanel.php:130
+#: src/Admin/StatusPanel.php:134
 msgid "în urmă"
 msgstr "în urmă"
 
-#: src/Admin/StatusPanel.php:157
+#: src/Admin/StatusPanel.php:161
 msgid "Jurnal activitate · azi"
 msgstr "Jurnal activitate · azi"
 
-#: src/Admin/StatusPanel.php:159
+#: src/Admin/StatusPanel.php:163
 msgid "Actualizare automată"
 msgstr "Actualizare automată"
 
-#: src/Admin/StatusPanel.php:160
+#: src/Admin/StatusPanel.php:164
 msgid "Jurnal complet ↗"
 msgstr "Jurnal complet ↗"
 
-#: src/Admin/StatusPanel.php:168
+#: src/Admin/StatusPanel.php:172
 msgid "Coadă procesare"
 msgstr "Coadă procesare"
 
-#: src/Admin/StatusPanel.php:183
+#: src/Admin/StatusPanel.php:187
 msgid ""
 "Rulează întregul catalog acum, prin pași succesivi; poate dura câteva minute "
 "pe cataloage mari."
@@ -1659,11 +1765,11 @@ msgstr ""
 "Rulează întregul catalog acum, prin pași succesivi; poate dura câteva minute "
 "pe cataloage mari."
 
-#: src/Admin/StatusPanel.php:183
+#: src/Admin/StatusPanel.php:187
 msgid "Sincronizează stoc"
 msgstr "Sincronizează stoc"
 
-#: src/Admin/StatusPanel.php:186
+#: src/Admin/StatusPanel.php:190
 msgid ""
 "O sincronizare pare blocată (probabil întreruptă de server înainte să "
 "termine)."
@@ -1671,70 +1777,88 @@ msgstr ""
 "O sincronizare pare blocată (probabil întreruptă de server înainte să "
 "termine)."
 
-#: src/Admin/StatusPanel.php:190
+#: src/Admin/StatusPanel.php:194
 msgid "Vezi coada"
 msgstr "Vezi coada"
 
-#: src/Admin/StatusPanel.php:200
+#: src/Admin/StatusPanel.php:204
 msgid "Actualizare"
 msgstr "Actualizare"
 
-#: src/Admin/StatusPanel.php:203
+#: src/Admin/StatusPanel.php:207
 msgid "disponibilă"
 msgstr "disponibilă"
 
-#: src/Admin/StatusPanel.php:208
+#: src/Admin/StatusPanel.php:212
 msgid "Actualizează"
 msgstr "Actualizează"
 
-#: src/Admin/StatusPanel.php:210
+#: src/Admin/StatusPanel.php:214
 msgid "la zi"
 msgstr "la zi"
 
 #. translators: %s: human-readable time difference (e.g. "2 hours")
-#: src/Admin/StatusPanel.php:215
+#: src/Admin/StatusPanel.php:219
 #, php-format
 msgid "Verificat %s în urmă."
 msgstr "Verificat %s în urmă."
 
-#: src/Admin/StatusPanel.php:217
+#: src/Admin/StatusPanel.php:221
 msgid "Verifică acum"
 msgstr "Verifică acum"
 
-#: src/Admin/StatusPanel.php:218
+#: src/Admin/StatusPanel.php:222
 msgid "Actualizările sunt verificate și livrate prin WordPress.org."
 msgstr "Actualizările sunt verificate și livrate prin WordPress.org."
 
-#: src/Admin/StatusPanel.php:223
+#: src/Admin/StatusPanel.php:234
+msgid "Cod pentru pluginul vechi"
+msgstr "Cod pentru pluginul vechi"
+
+#: src/Admin/StatusPanel.php:240
+msgid "ignorat de FGSync"
+msgstr "ignorat de FGSync"
+
+#: src/Admin/StatusPanel.php:250
+msgid ""
+"FGSync nu apelează hook-urile pluginului vechi, deci acest cod nu se aplică "
+"documentelor emise de FGSync. Mută-l pe hook-ul FGSync indicat. Argumentele "
+"diferă: FGSync trimite comanda (WC_Order), nu ID-ul ei."
+msgstr ""
+"FGSync nu apelează hook-urile pluginului vechi, deci acest cod nu se aplică "
+"documentelor emise de FGSync. Mută-l pe hook-ul FGSync indicat. Argumentele "
+"diferă: FGSync trimite comanda (WC_Order), nu ID-ul ei."
+
+#: src/Admin/StatusPanel.php:254
 msgid "Suprascrieri acțiuni"
 msgstr "Suprascrieri acțiuni"
 
-#: src/Admin/StatusPanel.php:227
+#: src/Admin/StatusPanel.php:258
 msgid "Niciun hook suprascris, comportament implicit."
 msgstr "Niciun hook suprascris, comportament implicit."
 
-#: src/Admin/StatusPanel.php:234
+#: src/Admin/StatusPanel.php:265
 msgid "suprascris"
 msgstr "suprascris"
 
-#: src/Admin/StatusPanel.php:244
+#: src/Admin/StatusPanel.php:275
 msgid "Suprascrierile sunt permise, acestea sunt listate aici."
 msgstr "Suprascrierile sunt permise, acestea sunt listate aici."
 
-#: src/Admin/StatusPanel.php:252
+#: src/Admin/StatusPanel.php:283
 msgid "Diagnoză rapidă"
 msgstr "Diagnoză rapidă"
 
-#: src/Admin/StatusPanel.php:254
+#: src/Admin/StatusPanel.php:285
 msgid "Copiază"
 msgstr "Copiază"
 
-#: src/Admin/StatusPanel.php:254
+#: src/Admin/StatusPanel.php:285
 msgid "Copiat ✓"
 msgstr "Copiat ✓"
 
 #. translators: %s: link to the GitHub new-issue page
-#: src/Admin/StatusPanel.php:258
+#: src/Admin/StatusPanel.php:289
 #, php-format
 msgid ""
 "Nu include cheia API, emailul contului, CIF-ul sau alte date cu caracter "
@@ -1743,7 +1867,7 @@ msgstr ""
 "Nu include cheia API, emailul contului, CIF-ul sau alte date cu caracter "
 "personal. Trimite-ne acest text când %s."
 
-#: src/Admin/StatusPanel.php:259
+#: src/Admin/StatusPanel.php:290
 msgid "deschizi un raport nou pe GitHub ↗"
 msgstr "deschizi un raport nou pe GitHub ↗"
 
@@ -1861,25 +1985,25 @@ msgstr ""
 msgid "Vezi factura"
 msgstr "Vezi factura"
 
-#: src/Document/InvoiceBuilder.php:55
+#: src/Document/InvoiceBuilder.php:59
 msgid "Configurare incompletă: verifică Oblio → Setări."
 msgstr "Configurare incompletă: verifică Oblio → Setări."
 
-#: src/Document/InvoiceBuilder.php:131
+#: src/Document/InvoiceBuilder.php:139
 msgid "Comanda a fost rambursată integral, nu mai este nimic de facturat."
 msgstr "Comanda a fost rambursată integral, nu mai este nimic de facturat."
 
-#: src/Document/InvoiceBuilder.php:145
+#: src/Document/InvoiceBuilder.php:153
 msgid "Alte taxe"
 msgstr "Alte taxe"
 
-#: src/Document/InvoiceBuilder.php:146
+#: src/Document/InvoiceBuilder.php:154
 msgid "Discount"
 msgstr "Discount"
 
-#: src/Document/InvoiceBuilder.php:162
-msgid "Comanda are valoare 0.00."
-msgstr "Comanda are valoare 0.00."
+#: src/Document/InvoiceBuilder.php:170
+msgid "Comanda nu are nimic de facturat."
+msgstr "Comanda nu are nimic de facturat."
 
 #: src/Document/InvoiceEmailer.php:40
 msgid "Proforma"
@@ -1944,6 +2068,10 @@ msgstr ""
 #: src/Document/VatCategories.php:179
 msgid "Oblio → Setări → Cote TVA"
 msgstr "Oblio → Setări → Cote TVA"
+
+#: src/Document/ZeroValueDocuments.php:31
+msgid "Comanda are valoare 0.00."
+msgstr "Comanda are valoare 0.00."
 
 #: src/Extensibility/HookRegistry.php:18
 msgid "Datele documentului (payload factură/proformă)"
@@ -2170,7 +2298,7 @@ msgstr "„Sincronizează doar produsele cu același tip” din Sincronizare"
 msgid "Nu s-a putut rezerva un interval de emitere; se reîncearcă automat."
 msgstr "Nu s-a putut rezerva un interval de emitere; se reîncearcă automat."
 
-#: src/Support/Settings.php:169
+#: src/Support/Settings.php:170
 msgid ""
 "Pentru comanda [order_id], din [date], plătit prin [payment], livrat prin "
 "[shipping].\n"
@@ -2179,6 +2307,18 @@ msgstr ""
 "Pentru comanda [order_id], din [date], plătit prin [payment], livrat prin "
 "[shipping].\n"
 "Comandă efectuată pe [site]"
+
+#, php-format
+#~ msgid ""
+#~ "<strong>Ce face importul.</strong> Adaugă în %1$s câte un rând pentru "
+#~ "fiecare stat UE, cu cota standard actualizată la %2$s, și unul pentru "
+#~ "restul lumii, cu cota țării magazinului. <br><strong>Cotele existente "
+#~ "rămân neschimbate!</strong>"
+#~ msgstr ""
+#~ "<strong>Ce face importul.</strong> Adaugă în %1$s câte un rând pentru "
+#~ "fiecare stat UE, cu cota standard actualizată la %2$s, și unul pentru "
+#~ "restul lumii, cu cota țării magazinului. <br><strong>Cotele existente "
+#~ "rămân neschimbate!</strong>"
 
 #, php-format
 #~ msgid ""

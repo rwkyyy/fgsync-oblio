@@ -11,6 +11,7 @@ namespace FGSyncOblio\Admin;
 
 use Automattic\WooCommerce\Utilities\OrderUtil;
 use FGSyncOblio\Document\LifecyclePolicy;
+use FGSyncOblio\Document\ZeroValueDocuments;
 use FGSyncOblio\Order\OrderMeta;
 use FGSyncOblio\Support\Settings;
 use WC_Order;
@@ -23,9 +24,12 @@ final class OrderMetaBox {
 
 	private NomenclatureCache $nomenclature;
 
-	public function __construct( Settings $settings, NomenclatureCache $nomenclature ) {
+	private ZeroValueDocuments $zero_value;
+
+	public function __construct( Settings $settings, NomenclatureCache $nomenclature, ZeroValueDocuments $zero_value ) {
 		$this->settings     = $settings;
 		$this->nomenclature = $nomenclature;
+		$this->zero_value   = $zero_value;
 	}
 
 	public function register(): void {
@@ -149,6 +153,16 @@ final class OrderMetaBox {
 			}
 
 			$reason = (string) $order->get_meta( OrderMeta::key( $doc_type, 'failed' ) );
+			if ( $this->zero_value->asks( $order ) ) {
+				printf(
+					'<span class="oblio-fgwoo-orderbox-error">%s</span><label class="oblio-fgwoo-confirm-zero"><input type="checkbox" class="oblio-fgwoo-confirm-zero-input"> %s</label>',
+					esc_html( ZeroValueDocuments::message() ),
+					esc_html__( 'Emite oricum', 'fgsync-oblio' )
+				);
+				if ( ZeroValueDocuments::message() === $reason ) {
+					$reason = '';
+				}
+			}
 		}
 		echo '</p>';
 

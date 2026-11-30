@@ -11,6 +11,14 @@ namespace FGSyncOblio\Extensibility;
 
 final class HookInspector {
 
+	/**
+	 * Hooks the old Oblio plugin fired, with the FGSync hook that replaces each.
+	 */
+	public const LEGACY_HOOKS = array(
+		'woocommerce_oblio_invoice_data'   => 'oblio_fgwoo_document_data',
+		'woocommerce_oblio_invoice_result' => 'oblio_fgwoo_document_issued',
+	);
+
 	private HookRegistry $registry;
 
 	public function __construct( HookRegistry $registry ) {
@@ -45,8 +53,32 @@ final class HookInspector {
 	}
 
 	public function all_overrides(): array {
+		return $this->overrides_on( array_keys( $this->registry->all() ) );
+	}
+
+	/**
+	 * Callbacks on the old plugin's hooks, which FGSync never fires.
+	 *
+	 * @return array<string,array<int,array{priority:int,callback:string,file:string,line:int}>>
+	 */
+	public function legacy_overrides(): array {
+		return $this->overrides_on( array_keys( self::LEGACY_HOOKS ) );
+	}
+
+	public static function relative_path( string $file ): string {
+		if ( defined( 'WP_CONTENT_DIR' ) && 0 === strpos( $file, WP_CONTENT_DIR ) ) {
+			return ltrim( substr( $file, strlen( WP_CONTENT_DIR ) ), '/' );
+		}
+		return basename( $file );
+	}
+
+	/**
+	 * @param array<int,string> $hooks Hook names.
+	 * @return array<string,array<int,array{priority:int,callback:string,file:string,line:int}>>
+	 */
+	private function overrides_on( array $hooks ): array {
 		$result = array();
-		foreach ( array_keys( $this->registry->all() ) as $hook ) {
+		foreach ( $hooks as $hook ) {
 			$overrides = $this->overrides_for( $hook );
 			if ( ! empty( $overrides ) ) {
 				$result[ $hook ] = $overrides;

@@ -44,6 +44,7 @@ final class Settings {
 		'storno_autogen'               => 'no',
 		'returns_storno'               => 'no',
 		'issue_date_basis'             => 'issue',
+		'zero_value_documents'         => 'no',
 		'language'                     => 'RO',
 		'measuring_unit'               => 'buc',
 		'measuring_unit_translation'   => '',

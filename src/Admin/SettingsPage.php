@@ -478,6 +478,18 @@ final class SettingsPage {
 				),
 				'desc'    => __( 'Ce dată apare pe document: ziua emiterii sau ziua comenzii.', 'fgsync-oblio' ),
 			),
+			array(
+				'title'   => __( 'Comenzi cu valoare 0,00 lei', 'fgsync-oblio' ),
+				'type'    => 'select',
+				'id'      => $opt( 'zero_value_documents' ),
+				'default' => 'no',
+				'options' => array(
+					'no'  => __( 'Nu emite', 'fgsync-oblio' ),
+					'ask' => __( 'Cere confirmare', 'fgsync-oblio' ),
+					'all' => __( 'Emite întotdeauna', 'fgsync-oblio' ),
+				),
+				'desc'    => __( 'Pentru facturi, proforme și avize. La „Cere confirmare” emiterea automată refuză comanda, iar în comandă apare o bifă de confirmare sub fiecare document.', 'fgsync-oblio' ),
+			),
 
 			$this->without_warehouses() + array(
 				'title'   => __( 'Punct de lucru', 'fgsync-oblio' ),
@@ -701,6 +713,10 @@ final class SettingsPage {
 				array(
 					'type' => VatCategoryCheck::FIELD_TYPE,
 					'id'   => 'oblio_fgwoo_vat_category_check',
+				),
+				array(
+					'type' => ShippingTaxCheck::FIELD_TYPE,
+					'id'   => 'oblio_fgwoo_shipping_tax_check',
 				),
 				array(
 					'title'    => __( 'Categorie de taxare pentru produse fără TVA', 'fgsync-oblio' ),

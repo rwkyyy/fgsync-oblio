@@ -9,6 +9,10 @@ declare( strict_types=1 );
 
 namespace FGSyncOblio;
 
+use FGSyncOblio\Abilities\Abilities;
+use FGSyncOblio\Abilities\DocumentPreview;
+use FGSyncOblio\Abilities\StatusReport;
+use FGSyncOblio\Abilities\VatSetupReport;
 use FGSyncOblio\Admin\AdminBarStatus;
 use FGSyncOblio\Admin\AdminBarToggle;
 use FGSyncOblio\Admin\BulkActions;
@@ -28,6 +32,7 @@ use FGSyncOblio\Admin\ProductFields;
 use FGSyncOblio\Admin\QueueStatus;
 use FGSyncOblio\Admin\SettingsPage;
 use FGSyncOblio\Admin\SettingsShortcut;
+use FGSyncOblio\Admin\ShippingTaxCheck;
 use FGSyncOblio\Admin\StatusPanel;
 use FGSyncOblio\Admin\StockSyncAction;
 use FGSyncOblio\Admin\UpdateChecker;
@@ -49,6 +54,7 @@ use FGSyncOblio\Document\Mapper\CollectMapper;
 use FGSyncOblio\Document\Mapper\LineItemMapper;
 use FGSyncOblio\Document\Mapper\ShippingFeeMapper;
 use FGSyncOblio\Document\VatCategories;
+use FGSyncOblio\Document\ZeroValueDocuments;
 use FGSyncOblio\Queue\AutoIssue;
 use FGSyncOblio\Queue\Jobs\GenerateDocument;
 use FGSyncOblio\Queue\Jobs\GenerateRefund;
@@ -155,6 +161,7 @@ final class Plugin {
 		);
 		$container->set( CollectMapper::class, static fn ( Container $container ): CollectMapper => new CollectMapper( $container->get( Settings::class ) ) );
 		$container->set( LifecyclePolicy::class, static fn ( Container $container ): LifecyclePolicy => new LifecyclePolicy( $container->get( Settings::class ) ) );
+		$container->set( ZeroValueDocuments::class, static fn ( Container $container ): ZeroValueDocuments => new ZeroValueDocuments( $container->get( Settings::class ) ) );
 		$container->set(
 			InvoiceEmailer::class,
 			static fn ( Container $container ): InvoiceEmailer => new InvoiceEmailer(
@@ -181,7 +188,8 @@ final class Plugin {
 				$container->get( LineItemMapper::class ),
 				$container->get( ShippingFeeMapper::class ),
 				$container->get( CollectMapper::class ),
-				$container->get( VatCategories::class )
+				$container->get( VatCategories::class ),
+				$container->get( ZeroValueDocuments::class )
 			)
 		);
 
@@ -309,13 +317,17 @@ final class Plugin {
 			)
 		);
 
+		$container->set( EuVatRateImporter::class, static fn (): EuVatRateImporter => new EuVatRateImporter( new WooTaxRateStore() ) );
+
 		$container->set(
 			EuVatImportAction::class,
 			static fn ( Container $container ): EuVatImportAction => new EuVatImportAction(
-				new EuVatRateImporter( new WooTaxRateStore() ),
+				$container->get( EuVatRateImporter::class ),
 				$container->get( Logger::class )
 			)
 		);
+
+		$container->set( ShippingTaxCheck::class, static fn ( Container $container ): ShippingTaxCheck => new ShippingTaxCheck( $container->get( Settings::class ) ) );
 
 		$container->set(
 			VatCategoryCheck::class,
@@ -404,7 +416,7 @@ final class Plugin {
 				$container->get( Logger::class )
 			)
 		);
-		$container->set( OrderMetaBox::class, static fn ( Container $container ): OrderMetaBox => new OrderMetaBox( $container->get( Settings::class ), $container->get( NomenclatureCache::class ) ) );
+		$container->set( OrderMetaBox::class, static fn ( Container $container ): OrderMetaBox => new OrderMetaBox( $container->get( Settings::class ), $container->get( NomenclatureCache::class ), $container->get( ZeroValueDocuments::class ) ) );
 		$container->set( ProductFields::class, static fn (): ProductFields => new ProductFields() );
 		$container->set( RegularPriceSnapshot::class, static fn (): RegularPriceSnapshot => new RegularPriceSnapshot() );
 		$container->set( OrderListColumn::class, static fn ( Container $container ): OrderListColumn => new OrderListColumn( $container->get( OrderStore::class ) ) );
@@ -428,7 +440,7 @@ final class Plugin {
 				$container->get( Logger::class )
 			)
 		);
-		$container->set( ImportAction::class, static fn ( Container $container ): ImportAction => new ImportAction( $container->get( Importer::class ) ) );
+		$container->set( ImportAction::class, static fn ( Container $container ): ImportAction => new ImportAction( $container->get( Importer::class ), $container->get( HookInspector::class ), $container->get( Logger::class ) ) );
 
 		$container->set(
 			ReturnsIntegration::class,
@@ -437,6 +449,27 @@ final class Plugin {
 				$container->get( RefundService::class ),
 				$container->get( OrderStore::class ),
 				$container->get( Logger::class )
+			)
+		);
+
+		$container->set(
+			Abilities::class,
+			static fn ( Container $container ): Abilities => new Abilities(
+				new StatusReport(
+					$container->get( Settings::class ),
+					$container->get( ConnectionHealth::class ),
+					$container->get( QueueStatus::class ),
+					$container->get( HookInspector::class ),
+					$container->get( Importer::class )
+				),
+				new DocumentPreview( $container->get( Settings::class ), $container->get( InvoiceBuilder::class ), $container->get( LifecyclePolicy::class ) ),
+				new VatSetupReport(
+					$container->get( Settings::class ),
+					new WooTaxRateStore(),
+					$container->get( NomenclatureCache::class ),
+					$container->get( ShippingTaxCheck::class ),
+					$container->get( EuVatRateImporter::class )
+				)
 			)
 		);
 
@@ -474,6 +507,7 @@ final class Plugin {
 		$this->get( ScheduleGuard::class )->register();
 
 		$this->get( NomenclatureCache::class )->register();
+		$this->register_abilities();
 
 		if ( is_admin() ) {
 			$this->get( SettingsPage::class )->register();
@@ -484,6 +518,7 @@ final class Plugin {
 			$this->get( StockSyncAction::class )->register();
 			$this->get( EuVatImportAction::class )->register();
 			$this->get( VatCategoryCheck::class )->register();
+			$this->get( ShippingTaxCheck::class )->register();
 			$this->get( AdminBarToggle::class )->register();
 			$this->get( LogTailAction::class )->register();
 			$this->get( OrderActions::class )->register();
@@ -496,6 +531,14 @@ final class Plugin {
 		}
 
 		do_action( 'oblio_fgwoo_booted', $this );
+	}
+
+	private function register_abilities(): void {
+		if ( ! function_exists( 'wp_register_ability' ) ) {
+			return;
+		}
+		add_action( 'wp_abilities_api_categories_init', array( Abilities::class, 'register_category' ) );
+		add_action( 'wp_abilities_api_init', fn () => $this->get( Abilities::class )->register() );
 	}
 
 	public function activate(): void {

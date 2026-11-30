@@ -35,6 +35,7 @@ final class EuVatImportAction {
 		add_action( 'admin_post_' . self::ACTION, array( $this, 'handle' ) );
 		add_action( 'woocommerce_admin_field_' . self::FIELD_TYPE, array( $this, 'render_field' ) );
 		add_action( 'admin_notices', array( $this, 'update_notice' ) );
+		add_action( 'admin_notices', array( $this, 'shadow_notice' ) );
 	}
 
 	/**
@@ -42,16 +43,12 @@ final class EuVatImportAction {
 	 * rows it imported earlier. Only on FGSync and WooCommerce tax screens.
 	 */
 	public function update_notice(): void {
-		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- screen detection only.
-		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-		$tab  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
-		// phpcs:enable WordPress.Security.NonceVerification.Recommended
-		if ( ! current_user_can( 'manage_woocommerce' ) || ( SettingsPage::PAGE_SLUG !== $page && ! ( 'wc-settings' === $page && 'tax' === $tab ) ) ) {
+		if ( ! $this->on_tax_screen() ) {
 			return;
 		}
 
 		try {
-			$pending = $this->importer->has_updates( EuVatRates::bundled(), $this->base_country() );
+			$pending = $this->importer->has_updates( EuVatRates::bundled(), $this->importer->base_country() );
 		} catch ( InvalidArgumentException $exception ) {
 			return;
 		}
@@ -74,13 +71,27 @@ final class EuVatImportAction {
 		);
 	}
 
+	/**
+	 * Warns while a store-country row from an earlier import overrides the
+	 * shop's catch-all row. The row is the shop's to delete.
+	 */
+	public function shadow_notice(): void {
+		if ( ! $this->on_tax_screen() ) {
+			return;
+		}
+		$message = $this->shadow_message();
+		if ( '' !== $message ) {
+			printf( '<div class="notice notice-warning"><p><strong>FGSync:</strong> %s</p></div>', wp_kses_post( $message ) );
+		}
+	}
+
 	public function handle(): void {
 		if ( ! current_user_can( 'manage_woocommerce' ) || ! check_admin_referer( self::ACTION ) ) {
 			wp_die( esc_html__( 'Acțiune neautorizată.', 'fgsync-oblio' ), 403 );
 		}
 
 		try {
-			$plan   = $this->importer->import( EuVatRates::bundled(), $this->base_country(), __( 'TVA', 'fgsync-oblio' ) );
+			$plan   = $this->importer->import( EuVatRates::bundled(), $this->importer->base_country(), __( 'TVA', 'fgsync-oblio' ) );
 			$result = count( $plan['add'] ) . '-' . count( $plan['update'] ) . '-' . count( $plan['kept'] );
 			$this->logger->info( sprintf( 'EU VAT rates imported: %d added, %d updated, %d kept', count( $plan['add'] ), count( $plan['update'] ), count( $plan['kept'] ) ) );
 		} catch ( InvalidArgumentException $exception ) {
@@ -107,9 +118,10 @@ final class EuVatImportAction {
 			return;
 		}
 
-		$plan = $this->importer->plan( $bundle, $this->base_country() );
+		$plan = $this->importer->plan( $bundle, $this->importer->base_country() );
 		echo wp_kses_post( $this->description( $bundle ) );
 		echo wp_kses_post( $this->plan_summary( $plan ) );
+		echo wp_kses_post( $this->catch_all_mention( $plan ) );
 		if ( ! empty( $plan['add'] ) || ! empty( $plan['update'] ) ) {
 			printf(
 				'<a class="button" href="%s">%s</a>',
@@ -133,7 +145,7 @@ final class EuVatImportAction {
 		$html .= '<p class="description">' . wp_kses_post( __( '<strong>Firme din UE cu cod de TVA valid.</strong> Taxare inversă, fără TVA, deci cotele importate nu li se aplică. Firma trebuie scutită de TVA la checkout de un plugin care verifică codul în VIES; FGSync nu face acest lucru.', 'fgsync-oblio' ) ) . '</p>';
 		$html .= '<p class="description">' . sprintf(
 			/* translators: 1: link to the WooCommerce standard tax rates, 2: date the bundled rates were fetched */
-			wp_kses_post( __( '<strong>Ce face importul.</strong> Adaugă în %1$s câte un rând pentru fiecare stat UE, cu cota standard actualizată la %2$s, și unul pentru restul lumii, cu cota țării magazinului. <br><strong>Cotele existente rămân neschimbate!</strong>', 'fgsync-oblio' ) ),
+			wp_kses_post( __( '<strong>Ce face importul.</strong> Adaugă în %1$s câte un rând pentru fiecare alt stat UE, cu cota standard actualizată la %2$s, și unul pentru restul lumii, cu cota țării magazinului. Țara magazinului nu primește un rând propriu, ca să nu înlocuiască cotele tale pentru ea (de exemplu o cotă redusă pe un rând fără țară). <br><strong>Cotele existente rămân neschimbate!</strong>', 'fgsync-oblio' ) ),
 			self::tax_settings_link(),
 			esc_html( (string) $bundle['fetched_at'] )
 		) . '</p>';
@@ -189,6 +201,56 @@ final class EuVatImportAction {
 	}
 
 	/**
+	 * @param array{add:array<string,float>,update:array<string,array{from:float,to:float}>,kept:array<int,string>} $plan Planned changes.
+	 */
+	private function catch_all_mention( array $plan ): string {
+		$catch_all = $this->importer->own_catch_all_rate();
+		if ( null === $catch_all || empty( array_diff( array_keys( $plan['add'] ), array( '*' ) ) ) ) {
+			return '';
+		}
+		return '<p class="description">' . esc_html(
+			sprintf(
+				/* translators: %s: rate of the shop's catch-all tax row */
+				__( 'Rândul tău fără țară (%s%%) nu se va mai aplica clienților din țările adăugate: fiecare primește cota țării lui.', 'fgsync-oblio' ),
+				$this->percent( $catch_all )
+			)
+		) . '</p>';
+	}
+
+	private function shadow_message(): string {
+		$shadow = $this->importer->shadowed_catch_all( $this->importer->base_country() );
+		if ( null === $shadow ) {
+			return '';
+		}
+		if ( $shadow['stacked'] ) {
+			return sprintf(
+				/* translators: 1: store country code, 2: rate of the imported row, 3: rate of the shop's catch-all row, 4: link to the WooCommerce tax rates */
+				__( 'Importul cotelor TVA UE a adăugat rândul %1$s %2$s%%, iar rândul tău fără țară de %3$s%% are altă prioritate, deci WooCommerce le adună: comenzile din %1$s primesc ambele cote. Dacă nu așa ai vrut, șterge rândul %1$s din %4$s.', 'fgsync-oblio' ),
+				esc_html( $shadow['country'] ),
+				esc_html( $this->percent( $shadow['rate'] ) ),
+				esc_html( $this->percent( $shadow['catch_all'] ) ),
+				self::tax_settings_link()
+			);
+		}
+		return sprintf(
+			/* translators: 1: store country code, 2: rate of the imported row, 3: rate of the shop's catch-all row, 4: link to the WooCommerce tax rates */
+			__( 'Importul cotelor TVA UE a adăugat rândul %1$s %2$s%%, care are prioritate față de rândul tău fără țară de %3$s%%. Comenzile din %1$s primesc acum %2$s%%. Dacă nu așa ai vrut, șterge rândul %1$s din %4$s.', 'fgsync-oblio' ),
+			esc_html( $shadow['country'] ),
+			esc_html( $this->percent( $shadow['rate'] ) ),
+			esc_html( $this->percent( $shadow['catch_all'] ) ),
+			self::tax_settings_link()
+		);
+	}
+
+	private function on_tax_screen(): bool {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- screen detection only.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		$tab  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		return current_user_can( 'manage_woocommerce' ) && ( SettingsPage::PAGE_SLUG === $page || ( 'wc-settings' === $page && 'tax' === $tab ) );
+	}
+
+	/**
 	 * "WooCommerce → Setări → Taxe" as a link to the standard rates table.
 	 */
 	public static function tax_settings_link(): string {
@@ -219,12 +281,5 @@ final class EuVatImportAction {
 
 	private function percent( float $rate ): string {
 		return VatCategories::rate_label( $rate );
-	}
-
-	private function base_country(): string {
-		if ( function_exists( 'WC' ) && WC()->countries ) {
-			return (string) WC()->countries->get_base_country();
-		}
-		return 'RO';
 	}
 }

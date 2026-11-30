@@ -4,7 +4,7 @@ Tags: woocommerce, invoicing, oblio, invoice, romania
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.4.5
+Stable tag: 1.4.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -199,6 +199,18 @@ Yes. A few examples: `oblio_fgwoo_stock_quantity` and `oblio_fgwoo_stock_price` 
 8. Stare: connection, today's documents, queue and stock sync status, the live activity log, update status, overridden hooks and the diagnostics report.
 
 == Changelog ==
+
+= 1.4.6 =
+**New**
+
+* "Comenzi cu valoare 0,00 lei" setting (Documente tab): don't issue (default), ask for confirmation on the order screen, or always issue.
+* WordPress abilities (WordPress 6.9+) for AI assistants and audit tools: plugin status, a preview of the document an order would produce, and a VAT setup check. All are read-only and need the "manage_woocommerce" capability.
+* The Stare tab and the import from the old Oblio plugin list custom code on the old plugin's hooks, which FGSync never runs, and name the FGSync hook to move it to.
+* The TVA tab warns when recent orders charged VAT on products but not on shipping.
+
+**Fixed**
+
+* The EU VAT rate import no longer adds a row for the store's own country, which overrode the shop's catch-all rate (for example a reduced book rate). Shops that already imported see a warning when that row changes their own rate.
 
 = 1.4.5 =
 **New**

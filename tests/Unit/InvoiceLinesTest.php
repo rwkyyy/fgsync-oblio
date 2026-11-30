@@ -22,6 +22,7 @@ use FGSyncOblio\Document\Mapper\LineItemMapper;
 use FGSyncOblio\Document\Mapper\ShippingFeeMapper;
 use FGSyncOblio\Document\PriorRefunds;
 use FGSyncOblio\Document\VatCategories;
+use FGSyncOblio\Document\ZeroValueDocuments;
 use FGSyncOblio\Order\OrderMeta;
 use FGSyncOblio\Order\RegularPriceSnapshot;
 use FGSyncOblio\Support\ConnectionHealth;
@@ -44,6 +45,7 @@ use WC_Product;
 #[CoversClass( ShippingFeeMapper::class )]
 #[CoversClass( BuildContext::class )]
 #[CoversClass( PriorRefunds::class )]
+#[CoversClass( ZeroValueDocuments::class )]
 final class InvoiceLinesTest extends TestCase {
 
 	private Settings $settings;
@@ -64,7 +66,8 @@ final class InvoiceLinesTest extends TestCase {
 			new LineItemMapper( $this->settings ),
 			new ShippingFeeMapper(),
 			new CollectMapper( $this->settings ),
-			new VatCategories( new ClientFactory( $this->settings, new Encryption(), new Logger(), new ConnectionHealth(), new RateLimiter( new InMemorySlotStore() ) ), $this->settings, new Logger() )
+			new VatCategories( new ClientFactory( $this->settings, new Encryption(), new Logger(), new ConnectionHealth(), new RateLimiter( new InMemorySlotStore() ) ), $this->settings, new Logger() ),
+			new ZeroValueDocuments( $this->settings )
 		);
 	}
 
@@ -92,6 +95,19 @@ final class InvoiceLinesTest extends TestCase {
 
 	private function item( array $data, ?WC_Product $product = null ): WC_Order_Item_Product {
 		return new WC_Order_Item_Product( $data, $product );
+	}
+
+	public function test_a_preview_sends_the_key_the_invoice_would_use_without_saving_it(): void {
+		$order    = $this->priced_order();
+		$meta_key = OrderMeta::key( OrderMeta::TYPE_INVOICE, 'idempotency' );
+
+		$preview = $this->builder()->build( $order, OrderMeta::TYPE_INVOICE, array( 'preview' => true ) )['idempotencyKey'];
+
+		$this->assertSame( '', (string) $order->get_meta( $meta_key ) );
+		$this->assertSame( $preview, $this->builder()->build( $order, OrderMeta::TYPE_INVOICE )['idempotencyKey'] );
+
+		$order->update_meta_data( $meta_key, 'rotated-key' );
+		$this->assertSame( 'rotated-key', $this->builder()->build( $order, OrderMeta::TYPE_INVOICE, array( 'preview' => true ) )['idempotencyKey'] );
 	}
 
 	public function test_mentions_are_not_sent_while_the_checkbox_is_off(): void {
@@ -809,11 +825,90 @@ final class InvoiceLinesTest extends TestCase {
 		$this->assertSame( 'RON', $payload['products'][0]['currency'] );
 	}
 
-	public function test_zero_value_order_is_refused(): void {
-		$item = $this->item( array( 'subtotal' => 0.0, 'total' => 0.0 ) );
+	private function order_netted_to_zero(): WC_Order {
+		$item  = $this->item(
+			array( 'subtotal' => 159.40, 'subtotal_tax' => 33.48, 'total' => 159.40, 'total_tax' => 33.48 ),
+			new WC_Product( array( 'regular_price' => '192.88', 'price' => '192.88' ) )
+		);
+		$order = $this->order( array( $item ), 0.0 );
+		$order->set_shipping_total( 16.53 );
+		$order->set_shipping_tax( 3.47 );
+		$order->set_fees( array( new WC_Order_Item_Fee( array( 'name' => 'Discount Sorin', 'total' => -175.93, 'total_tax' => -36.95 ) ) ) );
+		return $order;
+	}
+
+	/**
+	 * @param array<string,mixed> $options
+	 */
+	private function assert_zero_value_refused( WC_Order $order, array $options = array() ): void {
+		try {
+			$this->builder()->build( $order, OrderMeta::TYPE_INVOICE, $options );
+			$this->fail( 'A 0.00 order was not refused.' );
+		} catch ( DocumentException $exception ) {
+			$this->assertSame( 'Comanda are valoare 0.00.', $exception->getMessage() );
+		}
+	}
+
+	public function test_zero_value_orders_are_refused_by_default_even_when_confirmed(): void {
+		$this->assert_zero_value_refused( $this->order_netted_to_zero() );
+		$this->assert_zero_value_refused( $this->order_netted_to_zero(), array( 'confirm_zero' => true ) );
+	}
+
+	public function test_ask_mode_refuses_without_confirmation_and_issues_with_it(): void {
+		$this->settings->set( 'zero_value_documents', ZeroValueDocuments::ASK );
+
+		$this->assert_zero_value_refused( $this->order_netted_to_zero() );
+		$payload = $this->builder()->build( $this->order_netted_to_zero(), OrderMeta::TYPE_INVOICE, array( 'confirm_zero' => true ) );
+		$this->assertCount( 3, $payload['products'] );
+	}
+
+	public function test_issue_mode_invoices_an_order_netted_to_zero_by_a_negative_fee(): void {
+		$this->settings->set( 'zero_value_documents', ZeroValueDocuments::ISSUE );
+
+		$products = $this->products( $this->order_netted_to_zero() );
+
+		$this->assertCount( 3, $products );
+		$this->assertEqualsWithDelta( 192.88, $products[0]['price'], 0.0001 );
+		$this->assertSame( 'Transport', $products[1]['name'] );
+		$this->assertEqualsWithDelta( 20.0, $products[1]['price'], 0.0001 );
+		$this->assertSame( 'Discount Sorin', $products[2]['name'] );
+		$this->assertEqualsWithDelta( -212.88, $products[2]['price'], 0.0001 );
+		$this->assertSame( array( 21, 21, 21 ), array_column( $products, 'vatPercentage' ) );
+	}
+
+	public function test_the_zero_check_reads_the_order_total_not_the_lines(): void {
+		$paid_by_gift_card = $this->order( array( $this->item( array( 'subtotal' => 100.0, 'total' => 100.0 ) ) ), 0.0 );
+		$this->assert_zero_value_refused( $paid_by_gift_card );
+
+		$free_item_with_extra = $this->order( array( $this->item( array( 'subtotal' => 0.0, 'total' => 0.0 ) ) ), 10.0 );
+		$products             = $this->products( $free_item_with_extra );
+		$this->assertSame( 'Alte taxe', end( $products )['name'] );
+	}
+
+	public function test_an_invoice_built_on_an_aviz_is_checked_too(): void {
+		$order = $this->with_document( $this->order_netted_to_zero(), OrderMeta::TYPE_NOTICE, 'AVZ', '7' );
+
+		$this->assert_zero_value_refused( $order );
+	}
+
+	public function test_zero_value_invoice_is_not_collected(): void {
+		$this->settings->set( 'zero_value_documents', ZeroValueDocuments::ISSUE );
+		$this->settings->set( 'collect_mode', 'all' );
+		$zero = $this->order_netted_to_zero();
+		$zero->set_payment_method( 'stripe' );
+		$paid = $this->priced_order();
+		$paid->set_payment_method( 'stripe' );
+
+		$this->assertArrayNotHasKey( 'collect', $this->builder()->build( $zero, OrderMeta::TYPE_INVOICE ) );
+		$this->assertArrayHasKey( 'collect', $this->builder()->build( $paid, OrderMeta::TYPE_INVOICE ) );
+	}
+
+	public function test_an_allowed_order_with_nothing_on_it_is_refused(): void {
+		$this->settings->set( 'zero_value_documents', ZeroValueDocuments::ISSUE );
 
 		$this->expectException( DocumentException::class );
-		$this->products( $this->order( array( $item ), 0.0 ) );
+		$this->expectExceptionMessage( 'Comanda nu are nimic de facturat.' );
+		$this->products( $this->order( array(), 0.0 ) );
 	}
 
 	private function with_document( WC_Order $order, string $type, string $series, string $number ): WC_Order {

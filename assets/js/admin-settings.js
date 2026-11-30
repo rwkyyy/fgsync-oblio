@@ -261,6 +261,9 @@
 			} ).done( function ( response ) {
 				if ( response && response.success ) {
 					$result.text( response.data.message ).css( 'color', '#157347' );
+					if ( response.data.warning ) {
+						window.alert( response.data.warning );
+					}
 					setTimeout( function () { window.location.reload(); }, 1200 );
 				} else {
 					$result.text( ( response && response.data && response.data.message ) || fgsyncOblio.i18n.error ).css( 'color', '#c62d1c' );

@@ -21,6 +21,7 @@ use FGSyncOblio\Document\Mapper\CollectMapper;
 use FGSyncOblio\Document\Mapper\LineItemMapper;
 use FGSyncOblio\Document\Mapper\ShippingFeeMapper;
 use FGSyncOblio\Document\VatCategories;
+use FGSyncOblio\Document\ZeroValueDocuments;
 use FGSyncOblio\Order\OrderMeta;
 use FGSyncOblio\Support\ConnectionHealth;
 use FGSyncOblio\Support\Encryption;
@@ -64,7 +65,8 @@ final class DocumentServiceTest extends TestCase {
 			new LineItemMapper( $this->settings ),
 			new ShippingFeeMapper(),
 			new CollectMapper( $this->settings ),
-			new VatCategories( $factory, $this->settings, $this->logger )
+			new VatCategories( $factory, $this->settings, $this->logger ),
+			new ZeroValueDocuments( $this->settings )
 		);
 
 		return new DocumentService(
@@ -80,9 +82,9 @@ final class DocumentServiceTest extends TestCase {
 
 	/**
 	 * A single line item whose total matches the order total, so
-	 * InvoiceBuilder::build() succeeds without adding an adjustment line or
-	 * throwing the "order total is 0.00" guard - what matters for these
-	 * tests is DocumentService's own orchestration, not the invoice content.
+	 * InvoiceBuilder::build() succeeds without adding an adjustment line -
+	 * what matters for these tests is DocumentService's own orchestration,
+	 * not the invoice content.
 	 */
 	private function order_with_one_line_item( int $id ): WC_Order {
 		$order = new WC_Order( $id );

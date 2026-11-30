@@ -8,8 +8,11 @@ declare( strict_types=1 );
 namespace FGSyncOblio\Tests\Unit;
 
 use FGSyncOblio\Admin\ConnectionTest;
+use FGSyncOblio\Admin\ImportAction;
 use FGSyncOblio\Admin\NomenclatureCache;
 use FGSyncOblio\Api\ClientFactory;
+use FGSyncOblio\Extensibility\HookInspector;
+use FGSyncOblio\Extensibility\HookRegistry;
 use FGSyncOblio\Legacy\Importer;
 use FGSyncOblio\Support\ConnectionHealth;
 use FGSyncOblio\Support\Encryption;
@@ -20,6 +23,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass( Importer::class )]
+#[CoversClass( ImportAction::class )]
 final class ImporterTest extends TestCase {
 
 	private Settings $settings;
@@ -110,5 +114,28 @@ final class ImporterTest extends TestCase {
 		$this->import();
 
 		$this->assertNull( NomenclatureCache::uses_stock() );
+	}
+
+	private function import_from_settings_page(): array {
+		$logger   = new Logger();
+		$importer = new Importer( $this->settings, new ClientFactory( $this->settings, new Encryption(), $logger, new ConnectionHealth(), new RateLimiter( new InMemorySlotStore() ) ), $logger );
+		$GLOBALS['oblio_test_json_response'] = null;
+		( new ImportAction( $importer, new HookInspector( new HookRegistry() ), $logger ) )->handle();
+		return $GLOBALS['oblio_test_json_response']['data'];
+	}
+
+	public function test_the_import_warns_about_code_left_on_the_old_plugins_hooks(): void {
+		update_option( 'oblio_email', 'shop@example.test' );
+		$this->assertSame( '', $this->import_from_settings_page()['warning'] );
+
+		$GLOBALS['wp_filter']['woocommerce_oblio_invoice_data'] = (object) array( 'callbacks' => array( 10 => array( 'strtoupper' => array( 'function' => 'strtoupper' ) ) ) );
+		$response = $this->import_from_settings_page();
+		unset( $GLOBALS['wp_filter'] );
+
+		$this->assertStringContainsString( '1 setare importată din pluginul vechi.', $response['message'] );
+		$this->assertStringStartsWith( 'Atenție: codul de mai jos a fost scris pentru pluginul vechi și nu se aplică documentelor emise de FGSync.', $response['warning'] );
+		$this->assertStringContainsString( "\nwoocommerce_oblio_invoice_data (", $response['warning'] );
+		$this->assertStringEndsWith( ') → oblio_fgwoo_document_data', $response['warning'] );
+		$this->assertSame( 'warning', end( $GLOBALS['oblio_test_wc_logs'] )['level'] );
 	}
 }
