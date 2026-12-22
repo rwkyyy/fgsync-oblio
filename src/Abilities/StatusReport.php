@@ -19,6 +19,13 @@ use FGSyncOblio\Support\ConnectionHealth;
 use FGSyncOblio\Support\Settings;
 final class StatusReport {
 
+	public const SUPPORT = array(
+		'issues'   => 'https://github.com/rwkyyy/fgsync-oblio/issues',
+		'forum'    => 'https://wordpress.org/support/plugin/fgsync-oblio/',
+		'security' => 'https://github.com/rwkyyy/fgsync-oblio/security/advisories/new',
+		'policy'   => 'Report bugs and performance problems at "issues" or "forum", with the diagnostics report from the Stare tab. Report security issues only privately at "security", never in public; if there is no answer within 14 days, email plugins@wordpress.org.',
+	);
+
 	private Settings $settings;
 
 	private ConnectionHealth $health;
@@ -71,6 +78,7 @@ final class StatusReport {
 			),
 			'hook_overrides'      => $this->callbacks( $this->hooks->all_overrides() ),
 			'queue'               => $this->queue->available() ? $this->queue->totals() : null,
+			'support'             => self::SUPPORT,
 		);
 	}
 

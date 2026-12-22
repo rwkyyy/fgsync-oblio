@@ -181,4 +181,27 @@ final class ClientMapperTest extends TestCase {
 
 		$this->assertSame( array( '1800101123456', 'Ion Pop', '' ), array( $client['cif'], $client['name'], $client['rc'] ) );
 	}
+
+	public function test_romcommerce_company_is_invoiced_as_the_company(): void {
+		$order = new WC_Order( 1 );
+		$order->set_billing( array( 'first_name' => 'Ion', 'last_name' => 'Pop', 'company' => 'ACME SRL' ) );
+		$order->update_meta_data( '_romcommerce_billing', array( 'type' => 'pj', 'cui' => 'RO40663762', 'reg_com' => 'J03/1/2019', 'bank' => 'ING', 'iban' => 'RO49INGB0000999900000000' ) );
+
+		$client = $this->mapper->map( $order );
+
+		$this->assertSame(
+			array( 'RO40663762', 'ACME SRL', 'J03/1/2019', 'ING', 'RO49INGB0000999900000000', 'Ion Pop' ),
+			array( $client['cif'], $client['name'], $client['rc'], $client['bank'], $client['iban'], $client['contact'] )
+		);
+	}
+
+	public function test_romcommerce_individual_is_invoiced_as_the_person_with_the_cnp_placeholder(): void {
+		$order = new WC_Order( 1 );
+		$order->set_billing( array( 'first_name' => 'Ion', 'last_name' => 'Pop', 'company' => 'ACME SRL' ) );
+		$order->update_meta_data( '_romcommerce_billing', array( 'type' => 'pf', 'cnp' => '0000000000000' ) );
+
+		$client = $this->mapper->map( $order );
+
+		$this->assertSame( array( '0000000000000', 'Ion Pop', '', '', '' ), array( $client['cif'], $client['name'], $client['rc'], $client['bank'], $client['iban'] ) );
+	}
 }

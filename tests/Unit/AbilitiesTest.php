@@ -157,7 +157,10 @@ final class AbilitiesTest extends TestCase {
 		$this->assertSame( array(), $definitions['fgsync-oblio/get-status']['input_schema']['default'] );
 		$this->assertSame( array(), $definitions['fgsync-oblio/check-vat-setup']['input_schema']['default'] );
 		$this->assertSame( array( 'order_id' ), $definitions['fgsync-oblio/preview-document']['input_schema']['required'] );
-		$this->assertArrayHasKey( 'connection', ( $definitions['fgsync-oblio/get-status']['execute_callback'] )( array() ) );
+		$status = ( $definitions['fgsync-oblio/get-status']['execute_callback'] )( array() );
+		$this->assertArrayHasKey( 'connection', $status );
+		$this->assertSame( 'https://github.com/rwkyyy/fgsync-oblio/security/advisories/new', $status['support']['security'] );
+		$this->assertSame( array_keys( $status['support'] ), array_keys( $definitions['fgsync-oblio/get-status']['output_schema']['properties']['support']['properties'] ) );
 		$this->assertArrayHasKey( 'warnings', ( $definitions['fgsync-oblio/check-vat-setup']['execute_callback'] )( array() ) );
 	}
 

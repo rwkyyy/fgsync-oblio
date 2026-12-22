@@ -231,7 +231,7 @@ final class StatusPanel {
 			return;
 		}
 
-		echo '<div class="oblio-fgwoo-card" id="' . esc_attr( self::LEGACY_HOOKS_CARD ) . '"><div class="oblio-fgwoo-card-h"><h2>' . esc_html__( 'Cod pentru pluginul vechi', 'fgsync-oblio' ) . '</h2>';
+		echo '<div class="oblio-fgwoo-card" id="' . esc_attr( self::LEGACY_HOOKS_CARD ) . '"><div class="oblio-fgwoo-card-h"><h2>' . esc_html__( 'Cod din pluginul vechi', 'fgsync-oblio' ) . '</h2>';
 		echo '<span class="oblio-fgwoo-spacer"></span><span class="oblio-fgwoo-count-warn">' . (int) array_sum( array_map( 'count', $legacy ) ) . '</span></div>';
 
 		foreach ( $legacy as $hook => $callbacks ) {
@@ -288,6 +288,10 @@ final class StatusPanel {
 			/* translators: %s: link to the GitHub new-issue page */
 			esc_html__( 'Nu include cheia API, emailul contului, CIF-ul sau alte date cu caracter personal. Trimite-ne acest text când %s.', 'fgsync-oblio' ),
 			'<a href="https://github.com/rwkyyy/fgsync-oblio/issues/new" target="_blank" rel="noopener noreferrer" class="oblio-fgwoo-link">' . esc_html__( 'deschizi un raport nou pe GitHub ↗', 'fgsync-oblio' ) . '</a>'
+		) . ' ' . sprintf(
+			/* translators: %s: link to GitHub's private vulnerability reporting page */
+			esc_html__( 'O problemă de securitate nu o raporta public: %s.', 'fgsync-oblio' ),
+			'<a href="https://github.com/rwkyyy/fgsync-oblio/security/advisories/new" target="_blank" rel="noopener noreferrer" class="oblio-fgwoo-link">' . esc_html__( 'trimite-o privat pe GitHub ↗', 'fgsync-oblio' ) . '</a>'
 		) . '</div></div>';
 	}
 

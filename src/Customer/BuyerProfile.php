@@ -13,6 +13,8 @@ final class BuyerProfile {
 
 	public const SOURCE_FACTURARE = 'facturare';
 
+	public const SOURCE_ROMCOMMERCE = 'romcommerce';
+
 	public const SOURCE_DETECTED = 'detected';
 
 	public function __construct(

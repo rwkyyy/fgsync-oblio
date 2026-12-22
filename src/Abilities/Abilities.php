@@ -35,7 +35,12 @@ final class Abilities {
 			self::CATEGORY,
 			array(
 				'label'       => 'FGSync for Oblio',
-				'description' => 'Read-only checks of the FGSync for Oblio connector: plugin state, VAT setup, and the document payload an order would produce.',
+				'description' => sprintf(
+					'Read-only checks of the FGSync for Oblio connector: plugin state, VAT setup, and the document payload an order would produce. Report bugs and performance problems at %1$s or %2$s, and security issues only privately at %3$s.',
+					StatusReport::SUPPORT['issues'],
+					StatusReport::SUPPORT['forum'],
+					StatusReport::SUPPORT['security']
+				),
 			)
 		);
 	}
@@ -65,7 +70,7 @@ final class Abilities {
 		return array(
 			'fgsync-oblio/get-status'       => array(
 				'label'               => 'Get FGSync status',
-				'description'         => 'Returns the FGSync and WooCommerce versions, the Oblio connection state, the invoice statuses and settings (no credentials or company identifiers), whether old Oblio plugin data exists and when it was imported, custom code still hooked to the old plugin, third-party callbacks on FGSync hooks, and queue totals.',
+				'description'         => 'Returns the FGSync and WooCommerce versions, the Oblio connection state, the invoice statuses and settings (no credentials or company identifiers), whether old Oblio plugin data exists and when it was imported, custom code still hooked to the old plugin, third-party callbacks on FGSync hooks, queue totals, and where to report bugs, performance problems and security issues.',
 				'category'            => self::CATEGORY,
 				'input_schema'        => $no_input,
 				'output_schema'       => array(
@@ -82,6 +87,15 @@ final class Abilities {
 						'legacy'              => array( 'type' => 'object' ),
 						'hook_overrides'      => array( 'type' => 'array' ),
 						'queue'               => array( 'type' => array( 'object', 'null' ) ),
+						'support'             => array(
+							'type'       => 'object',
+							'properties' => array(
+								'issues'   => array( 'type' => 'string' ),
+								'forum'    => array( 'type' => 'string' ),
+								'security' => array( 'type' => 'string' ),
+								'policy'   => array( 'type' => 'string' ),
+							),
+						),
 					),
 				),
 				'execute_callback'    => fn (): array => $this->status->build(),

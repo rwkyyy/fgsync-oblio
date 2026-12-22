@@ -4,7 +4,7 @@ Tags: woocommerce, invoicing, oblio, invoice, romania
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.4.6
+Stable tag: 1.4.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,11 @@ FGSync for Oblio is an independent open-source integration between WooCommerce a
 
 * Filters and actions for cases the settings screen doesn't cover: adjusting a stock quantity or price before it's written, overriding a document's currency or language per order, and changing the invoice email button's behavior.
 
+**Abilities (WordPress 6.9+)**
+
+* Three read-only abilities for the WordPress Abilities API, so tools and AI assistants can check a shop through the REST API without running code on it: FGSync's status, the VAT setup and how each rate maps to Oblio, and the document an order would produce.
+* They issue no documents, change no orders or settings, never return the API key, and are available only to users who can manage WooCommerce.
+
 This plugin uses the Oblio.eu API. You need an Oblio account and an API secret.
 
 Project page, with features and a comparison with the old plugin: https://rwkyyy.github.io/fgsync-oblio/
@@ -118,6 +123,12 @@ No. FGSync for Oblio is an independent, community-built open-source integration.
 = What support is available? =
 
 Support is community/best-effort, through the WordPress.org support forum or the plugin's public issue tracker (https://github.com/rwkyyy/fgsync-oblio/issues). There is no guaranteed response time or SLA.
+
+Report bugs and performance problems in the same two places. Attach the diagnostics report from the Stare tab; it never includes the API key or personal data.
+
+= How do I report a security issue? =
+
+Privately, at https://github.com/rwkyyy/fgsync-oblio/security/advisories/new. Don't post it in the support forum or in a public issue. If you get no answer within 14 days, email the WordPress.org plugin team at plugins@wordpress.org.
 
 = Is it compatible with HPOS? =
 
@@ -199,6 +210,12 @@ Yes. A few examples: `oblio_fgwoo_stock_quantity` and `oblio_fgwoo_stock_price` 
 8. Stare: connection, today's documents, queue and stock sync status, the live activity log, update status, overridden hooks and the diagnostics report.
 
 == Changelog ==
+
+= 1.4.7 =
+**New**
+
+* Company and individual customers from RomCommerce's PF/PJ billing fields are sent to Oblio: CUI, CNP (or RomCommerce's 13-zero placeholder), registration number, bank and IBAN.
+* The Stare tab and the get-status ability say where to report bugs and how to report security issues privately.
 
 = 1.4.6 =
 **New**

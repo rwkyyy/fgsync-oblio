@@ -2,9 +2,9 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: FGSync for Oblio 1.4.6\n"
+"Project-Id-Version: FGSync for Oblio 1.4.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/fgsync-oblio\n"
-"POT-Creation-Date: 2026-11-30T16:36:58+00:00\n"
+"POT-Creation-Date: 2026-12-21T19:17:14+00:00\n"
 "PO-Revision-Date: 2026-09-30T00:00:00+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1812,8 +1812,8 @@ msgid "Actualizările sunt verificate și livrate prin WordPress.org."
 msgstr "Actualizările sunt verificate și livrate prin WordPress.org."
 
 #: src/Admin/StatusPanel.php:234
-msgid "Cod pentru pluginul vechi"
-msgstr "Cod pentru pluginul vechi"
+msgid "Cod din pluginul vechi"
+msgstr "Cod din pluginul vechi"
 
 #: src/Admin/StatusPanel.php:240
 msgid "ignorat de FGSync"
@@ -1870,6 +1870,16 @@ msgstr ""
 #: src/Admin/StatusPanel.php:290
 msgid "deschizi un raport nou pe GitHub ↗"
 msgstr "deschizi un raport nou pe GitHub ↗"
+
+#. translators: %s: link to GitHub's private vulnerability reporting page
+#: src/Admin/StatusPanel.php:293
+#, php-format
+msgid "O problemă de securitate nu o raporta public: %s."
+msgstr "O problemă de securitate nu o raporta public: %s."
+
+#: src/Admin/StatusPanel.php:294
+msgid "trimite-o privat pe GitHub ↗"
+msgstr "trimite-o privat pe GitHub ↗"
 
 #: src/Admin/StockSyncAction.php:37
 msgid ""
@@ -2307,6 +2317,9 @@ msgstr ""
 "Pentru comanda [order_id], din [date], plătit prin [payment], livrat prin "
 "[shipping].\n"
 "Comandă efectuată pe [site]"
+
+#~ msgid "Cod pentru pluginul vechi"
+#~ msgstr "Cod pentru pluginul vechi"
 
 #, php-format
 #~ msgid ""

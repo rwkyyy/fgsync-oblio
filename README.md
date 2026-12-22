@@ -53,6 +53,7 @@ versiunea stabilă de instalat. Descrierea completă și changelog-ul publicate 
 * Tip de produs separat pentru produsele virtuale (de ex. „Serviciu” pentru produse digitale).
 * Funcționează și cu conturi Oblio fără gestiuni (de ex. magazine doar cu produse digitale): opțiunile de stoc se dezactivează, iar facturile se emit fără descărcare din stoc.
 * Tabul „Stare”: jurnalul zilei cu actualizare live, coada de procesare, hook-urile suprascrise de alte pluginuri și un raport de diagnoză fără date personale, gata de atașat la un issue.
+* Abilities pentru WordPress 6.9+ (Abilities API), doar citire: starea FGSync, configurarea TVA cu categoria Oblio pentru fiecare cotă și documentul pe care l-ar produce o comandă. Unelte și asistenți AI pot verifica magazinul prin REST API, fără cod rulat pe site. Nu emit documente, nu modifică comenzi sau setări, nu returnează cheia API și cer dreptul de administrare WooCommerce.
 
 Lista completă e în [`readme.txt`](readme.txt), secțiunea `== Description ==`.
 
@@ -164,6 +165,7 @@ FGSync peste funcționalitatea de bază listată chiar deasupra lui, nu o funcț
 | Funcționalitate | Integrarea Oblio.eu | FGSync |
 |---|---|---|
 | **Filtre și hook-uri proprii pentru cazuri speciale** | ⚠️ 2 (payload-ul facturii și rezultatul emiterii) | ✅ 23, acoperind facturare, stoc, rezervări, reconciliere, storno și email |
+| **Abilities API (WordPress 6.9+)** | ❌ | ✅ 3 abilities doar citire: stare, configurare TVA, previzualizare document |
 
 ### Compatibilitate
 
@@ -248,6 +250,14 @@ Release-urile (tag-uri) sunt publicate automat pe SVN-ul WordPress.org
 Probleme și sugestii: [issue tracker-ul de pe GitHub](https://github.com/rwkyyy/fgsync-oblio/issues) sau
 forumul de suport de pe [pagina pluginului](https://ro.wordpress.org/plugins/fgsync-oblio/). Suport
 community/best-effort, fără SLA garantat.
+
+Bug-urile și problemele de performanță se raportează tot acolo, cu raportul din „Diagnoză rapidă” (tabul
+„Stare”), care nu conține cheia API sau date personale.
+
+**Securitate:** raportează vulnerabilitățile privat, prin
+[GitHub Security Advisories](https://github.com/rwkyyy/fgsync-oblio/security/advisories/new), nu într-un
+issue public sau pe forum. Dacă nu primești răspuns în 14 zile, scrie echipei de pluginuri WordPress.org la
+plugins@wordpress.org. Detalii în [SECURITY.md](.github/SECURITY.md).
 
 ## Licență
 

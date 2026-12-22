@@ -285,6 +285,23 @@ final class StatusPanelTest extends TestCase {
 		$this->assertStringContainsString( 'page=wc-status&amp;tab=logs&amp;source=fgsync-oblio-shop-example-com', $html );
 	}
 
+	public function test_the_diagnostics_card_sends_security_reports_to_the_private_advisory_page(): void {
+		ob_start();
+		( new ReflectionMethod( StatusPanel::class, 'config_card' ) )->invoke(
+			$this->panel,
+			array(
+				'pending'     => 0,
+				'in-progress' => 0,
+				'failed'      => 0,
+			),
+			array()
+		);
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'href="https://github.com/rwkyyy/fgsync-oblio/issues/new"', $html );
+		$this->assertStringContainsString( 'O problemă de securitate nu o raporta public: <a href="https://github.com/rwkyyy/fgsync-oblio/security/advisories/new"', $html );
+	}
+
 	private function legacy_hooks_card( array $legacy ): string {
 		ob_start();
 		( new ReflectionMethod( StatusPanel::class, 'legacy_hooks_card' ) )->invoke( $this->panel, $legacy );
@@ -307,7 +324,7 @@ final class StatusPanelTest extends TestCase {
 			)
 		);
 
-		$this->assertStringContainsString( 'Cod pentru pluginul vechi', $html );
+		$this->assertStringContainsString( 'Cod din pluginul vechi', $html );
 		$this->assertStringContainsString( '<span class="hookname">woocommerce_oblio_invoice_data</span><span class="oblio-fgwoo-tag over">ignorat de FGSync</span><span class="hooksrc">oblio-shipping-vat.php:12 → oblio_fgwoo_document_data</span>', $html );
 	}
 

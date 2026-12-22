@@ -4,8 +4,9 @@
  *
  * The "Facturare - Persoana Fizica sau Juridica" plugin is the recommended
  * source: its `av_facturare` meta (classic and block checkout) states the
- * buyer type explicitly. Without it, fields are detected from other checkout
- * plugins and order meta key names.
+ * buyer type explicitly, as does RomCommerce's `_romcommerce_billing` meta.
+ * Without either, fields are detected from other checkout plugins and order
+ * meta key names.
  *
  * @package FGSyncOblio
  */
@@ -19,13 +20,21 @@ final class BuyerResolver {
 
 	private const FACTURARE_META = 'av_facturare';
 
+	private const ROMCOMMERCE_META = '_romcommerce_billing';
+
 	public function resolve( WC_Order $order ): BuyerProfile {
 		$facturare = $order->get_meta( self::FACTURARE_META );
 		$facturare = is_array( $facturare ) ? $facturare : array();
 		$type      = (string) ( $facturare['tip_facturare'] ?? '' );
 
+		$romcommerce      = $order->get_meta( self::ROMCOMMERCE_META );
+		$romcommerce      = is_array( $romcommerce ) ? $romcommerce : array();
+		$romcommerce_type = (string) ( $romcommerce['type'] ?? '' );
+
 		if ( 'pers-jur' === $type || 'pers-fiz' === $type ) {
 			$profile = $this->from_facturare( $order, $facturare, 'pers-jur' === $type );
+		} elseif ( 'pj' === $romcommerce_type || 'pf' === $romcommerce_type ) {
+			$profile = $this->from_romcommerce( $order, $romcommerce, 'pj' === $romcommerce_type );
 		} else {
 			$profile = $this->detected( $order, $facturare );
 		}
@@ -52,6 +61,27 @@ final class BuyerResolver {
 			$is_business ? $value( 'nume_banca' ) : '',
 			$is_business ? $value( 'iban' ) : '',
 			BuyerProfile::SOURCE_FACTURARE
+		);
+	}
+
+	/**
+	 * @param WC_Order            $order       Order.
+	 * @param array<string,mixed> $billing     RomCommerce's _romcommerce_billing meta.
+	 * @param bool                $is_business Whether the buyer chose "persoana juridica".
+	 */
+	private function from_romcommerce( WC_Order $order, array $billing, bool $is_business ): BuyerProfile {
+		$value = static fn ( string $key ): string => is_scalar( $billing[ $key ] ?? null ) ? trim( (string) $billing[ $key ] ) : '';
+
+		return new BuyerProfile(
+			$is_business,
+			$order->get_billing_country(),
+			$is_business ? trim( $order->get_billing_company() ) : '',
+			$is_business ? $value( 'cui' ) : '',
+			$is_business ? '' : $value( 'cnp' ),
+			$is_business ? $value( 'reg_com' ) : '',
+			$is_business ? $value( 'bank' ) : '',
+			$is_business ? $value( 'iban' ) : '',
+			BuyerProfile::SOURCE_ROMCOMMERCE
 		);
 	}
 
